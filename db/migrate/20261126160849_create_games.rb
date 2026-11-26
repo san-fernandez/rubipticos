@@ -28,6 +28,8 @@ class CreateGames < ActiveRecord::Migration[8.1]
     add_check_constraint :games, "status IN (#{quoted(STATUSES)})", name: "games_status_check"
     add_check_constraint :games, "attempts_count BETWEEN 0 AND 5", name: "games_attempts_count_check"
     add_check_constraint :games, "hints_used BETWEEN 0 AND 4", name: "games_hints_used_check"
+    # Una partida que ya arrancó (en juego o terminada) siempre tiene hora de inicio.
+    add_check_constraint :games, "status = 'pending' OR started_at IS NOT NULL", name: "games_started_at_check"
   end
 
   private

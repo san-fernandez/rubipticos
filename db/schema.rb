@@ -61,6 +61,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_160849) do
     t.index ["player_id"], name: "index_games_on_player_id"
     t.check_constraint "attempts_count BETWEEN 0 AND 5", name: "games_attempts_count_check"
     t.check_constraint "hints_used BETWEEN 0 AND 4", name: "games_hints_used_check"
+    t.check_constraint "status = 'pending' OR started_at IS NOT NULL", name: "games_started_at_check"
     t.check_constraint "status IN ('pending', 'playing', 'solved', 'surrendered')", name: "games_status_check"
   end
 

@@ -29,6 +29,9 @@ class Game < ApplicationRecord
   validates :attempts_count, numericality: { only_integer: true, in: 0..MAX_ATTEMPTS }
   validates :hints_used, numericality: { only_integer: true, in: 0..MAX_HINTS }
   validates :points, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  # Una partida que ya arrancó siempre tiene hora de inicio (también en la base:
+  # games_started_at_check). Sin ella no se puede calcular el tiempo.
+  validates :started_at, presence: true, unless: :pending?
 
   scope :open, -> { where(status: %w[pending playing]) }
   scope :finished, -> { where(status: %w[solved surrendered]) }
@@ -38,4 +41,13 @@ class Game < ApplicationRecord
   def attempts_left = MAX_ATTEMPTS - attempts_count
 
   def hints_left = MAX_HINTS - hints_used
+
+  # El jugador tocó "Jugar": arranca el reloj con la hora del servidor.
+  # Si ya estaba en juego no hace nada, así tocar dos veces no reinicia el tiempo.
+  def start!
+    return if playing?
+    raise NotPlayable, "La partida ya terminó." unless pending?
+
+    update!(status: "playing", started_at: Time.current)
+  end
 end

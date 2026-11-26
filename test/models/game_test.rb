@@ -59,9 +59,43 @@ class GameTest < ActiveSupport::TestCase
   test "open y finished separan las partidas por estado" do
     assert_includes Game.open, @game
 
-    @game.update!(status: "solved")
+    @game.update!(status: "solved", started_at: Time.current)
 
     assert_includes Game.finished, @game
     assert_not_includes Game.open, @game
+  end
+
+  test "start! pasa la partida a playing y guarda la hora del servidor" do
+    travel_to Time.zone.local(2026, 11, 26, 10, 0, 0) do
+      @game.start!
+
+      assert @game.reload.playing?
+      assert_equal Time.current, @game.started_at
+    end
+  end
+
+  test "start! dos veces no reinicia el reloj" do
+    @game.start!
+    first_start = @game.started_at
+
+    travel 5.minutes do
+      @game.start!
+    end
+
+    assert_equal first_start, @game.reload.started_at
+  end
+
+  test "start! en una partida terminada lanza NotPlayable" do
+    @game.update!(status: "surrendered", started_at: Time.current)
+
+    assert_raises(Game::NotPlayable) { @game.start! }
+  end
+
+  test "una partida que ya arrancó necesita hora de inicio (modelo y base)" do
+    @game.status = "playing"
+
+    assert_not @game.valid?
+    assert @game.errors.of_kind?(:started_at, :blank)
+    assert_raises(ActiveRecord::StatementInvalid) { @game.save(validate: false) }
   end
 end
