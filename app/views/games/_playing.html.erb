@@ -21,3 +21,9 @@
     </p>
   </div>
 </div>
+
+<div class="text-end mt-3">
+  <%= button_to "Rendirse", surrender_game_path(game),
+                class: "btn btn-outline-danger",
+                form: { data: { turbo_confirm: "¿Seguro? Vas a sumar 0 puntos." } } %>
+</div>

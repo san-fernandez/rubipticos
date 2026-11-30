@@ -9,6 +9,14 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     @player = players(:pedrito)
   end
 
+  # Pedrito con CAMISA en juego y su cookie puesta.
+  def start_game
+    game = @player.games.create!(cryptic: cryptics(:camisa))
+    game.start!
+    sign_in_player(@player)
+    game
+  end
+
   test "sin jugador, elegir dificultad pide primero el nombre" do
     get new_game_path
 
@@ -151,14 +159,70 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "tocar Jugar en una partida terminada avisa y no la cambia" do
-    game = @player.games.create!(cryptic: cryptics(:camisa), status: "surrendered", started_at: Time.current)
-    sign_in_player(@player)
+    game = start_game
+    game.surrender!
 
     post start_game_path(game)
 
     assert_redirected_to game_path(game)
-    assert_equal "La partida ya terminó.", flash[:alert]
+    follow_redirect!
+    assert_match "La partida ya terminó.", response.body
     assert game.reload.surrendered?
+  end
+
+  test "rendirse termina la partida" do
+    game = start_game
+
+    post surrender_game_path(game)
+
+    assert_redirected_to game_path(game)
+    assert game.reload.surrendered?
+  end
+
+  test "la partida rendida revela la respuesta y la explicación con 0 puntos" do
+    camisa = cryptics(:camisa)
+    game = start_game
+    game.surrender!
+
+    get game_path(game)
+
+    assert_response :success
+    assert_match "Te rendiste", response.body
+    assert_match camisa.answer, response.body
+    assert_match camisa.explanation, response.body
+    assert_match "0 puntos", response.body
+  end
+
+  test "la partida en juego tiene el botón Rendirse con confirmación" do
+    game = start_game
+
+    get game_path(game)
+
+    assert_select "form[action='#{surrender_game_path(game)}'][data-turbo-confirm]" do
+      assert_select "button", text: "Rendirse"
+    end
+  end
+
+  test "no se puede rendir en la partida de otro jugador" do
+    other_game = players(:bloqueado).games.create!(cryptic: cryptics(:camisa))
+    other_game.start!
+    sign_in_player(@player)
+
+    post surrender_game_path(other_game)
+
+    assert_response :not_found
+    assert other_game.reload.playing?
+  end
+
+  test "rendirse antes de tocar Jugar avisa y no la cambia" do
+    game = @player.games.create!(cryptic: cryptics(:camisa))
+    sign_in_player(@player)
+
+    post surrender_game_path(game)
+
+    assert_redirected_to game_path(game)
+    assert_equal "La partida no está en juego.", flash[:alert]
+    assert game.reload.pending?
   end
 
   test "no se puede arrancar la partida de otro jugador" do

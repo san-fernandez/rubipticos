@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_160849) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_143603) do
   create_table "blocked_names", force: :cascade do |t|
     t.string "term", null: false
     t.datetime "created_at", null: false
@@ -63,6 +63,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_160849) do
     t.check_constraint "hints_used BETWEEN 0 AND 4", name: "games_hints_used_check"
     t.check_constraint "status = 'pending' OR started_at IS NOT NULL", name: "games_started_at_check"
     t.check_constraint "status IN ('pending', 'playing', 'solved', 'surrendered')", name: "games_status_check"
+    t.check_constraint "status NOT IN ('solved', 'surrendered') OR elapsed_seconds IS NOT NULL", name: "games_elapsed_seconds_check"
+    t.check_constraint "status NOT IN ('solved', 'surrendered') OR finished_at IS NOT NULL", name: "games_finished_at_check"
   end
 
   create_table "players", force: :cascade do |t|

@@ -32,6 +32,9 @@ class Game < ApplicationRecord
   # Una partida que ya arrancó siempre tiene hora de inicio (también en la base:
   # games_started_at_check). Sin ella no se puede calcular el tiempo.
   validates :started_at, presence: true, unless: :pending?
+  # Una partida terminada siempre tiene su tiempo (también en la base:
+  # games_finished_at_check y games_elapsed_seconds_check).
+  validates :finished_at, :elapsed_seconds, presence: true, if: :finished?
 
   scope :open, -> { where(status: %w[pending playing]) }
   scope :finished, -> { where(status: %w[solved surrendered]) }
@@ -49,5 +52,25 @@ class Game < ApplicationRecord
     raise NotPlayable, "La partida ya terminó." unless pending?
 
     update!(status: "playing", started_at: Time.current)
+  end
+
+  # Botón Rendirse: revela la respuesta y suma 0 puntos.
+  def surrender!
+    ensure_playing!
+    finish!("surrendered")
+  end
+
+  private
+
+  # Responder, pedir pista y rendirse solo se pueden con la partida en juego.
+  def ensure_playing!
+    raise NotPlayable, "La partida no está en juego." unless playing?
+  end
+
+  # Cierra la partida sin puntos (rendirse o agotar los intentos).
+  # El tiempo es del servidor: fin menos inicio, en segundos.
+  def finish!(final_status)
+    now = Time.current
+    update!(status: final_status, finished_at: now, elapsed_seconds: (now - started_at).round, points: 0)
   end
 end

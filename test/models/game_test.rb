@@ -59,7 +59,7 @@ class GameTest < ActiveSupport::TestCase
   test "open y finished separan las partidas por estado" do
     assert_includes Game.open, @game
 
-    @game.update!(status: "solved", started_at: Time.current)
+    @game.update!(status: "solved", started_at: Time.current, finished_at: Time.current, elapsed_seconds: 0)
 
     assert_includes Game.finished, @game
     assert_not_includes Game.open, @game
@@ -86,7 +86,8 @@ class GameTest < ActiveSupport::TestCase
   end
 
   test "start! en una partida terminada lanza NotPlayable" do
-    @game.update!(status: "surrendered", started_at: Time.current)
+    @game.start!
+    @game.surrender!
 
     assert_raises(Game::NotPlayable) { @game.start! }
   end
@@ -96,6 +97,42 @@ class GameTest < ActiveSupport::TestCase
 
     assert_not @game.valid?
     assert @game.errors.of_kind?(:started_at, :blank)
+    assert_raises(ActiveRecord::StatementInvalid) { @game.save(validate: false) }
+  end
+
+  test "surrender! cierra la partida con el tiempo del servidor y 0 puntos" do
+    travel_to Time.zone.local(2026, 11, 30, 10, 0, 0) do
+      @game.start!
+      travel 4.minutes + 7.seconds
+      @game.surrender!
+
+      @game.reload
+      assert @game.surrendered?
+      assert_equal Time.current, @game.finished_at
+      assert_equal 247, @game.elapsed_seconds
+      assert_equal 0, @game.points
+    end
+  end
+
+  test "no se puede rendir antes de tocar Jugar" do
+    assert_raises(Game::NotPlayable) { @game.surrender! }
+    assert @game.reload.pending?
+  end
+
+  test "no se puede rendir dos veces" do
+    @game.start!
+    @game.surrender!
+
+    assert_raises(Game::NotPlayable) { @game.surrender! }
+  end
+
+  test "una partida terminada necesita hora de fin y tiempo (modelo y base)" do
+    @game.status = "surrendered"
+    @game.started_at = Time.current
+
+    assert_not @game.valid?
+    assert @game.errors.of_kind?(:finished_at, :blank)
+    assert @game.errors.of_kind?(:elapsed_seconds, :blank)
     assert_raises(ActiveRecord::StatementInvalid) { @game.save(validate: false) }
   end
 end
