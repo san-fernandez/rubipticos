@@ -100,6 +100,31 @@ class GameTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::StatementInvalid) { @game.save(validate: false) }
   end
 
+  test "hint! suma de a una pista y las desbloquea en orden" do
+    @game.start!
+    @game.hint!
+    @game.hint!
+
+    assert_equal 2, @game.reload.hints_used
+    assert_equal %i[type definitions], @game.unlocked_hints
+    assert_equal :indicators_and_material, @game.next_hint
+  end
+
+  test "no se puede pedir una quinta pista" do
+    @game.start!
+    Game::MAX_HINTS.times { @game.hint! }
+
+    error = assert_raises(Game::NotPlayable) { @game.hint! }
+    assert_equal "Ya usaste las 4 pistas.", error.message
+    assert_equal 4, @game.reload.hints_used
+    assert_nil @game.next_hint
+  end
+
+  test "no se puede pedir pista antes de tocar Jugar" do
+    assert_raises(Game::NotPlayable) { @game.hint! }
+    assert_equal 0, @game.reload.hints_used
+  end
+
   test "surrender! cierra la partida con el tiempo del servidor y 0 puntos" do
     travel_to Time.zone.local(2026, 11, 30, 10, 0, 0) do
       @game.start!

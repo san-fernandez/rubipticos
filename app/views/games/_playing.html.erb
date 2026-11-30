@@ -1,10 +1,11 @@
-<%# En juego: enunciado y enumeración. Nada de respuesta, explicación ni pistas sin pedir. %>
+<%# En juego: enunciado y enumeración. Nada de respuesta ni explicación; de las
+    pistas, solo las ya pagadas (salen de hints_used, que está en la base). %>
 <div class="card">
   <div class="card-body py-4">
     <span class="badge text-bg-secondary mb-3"><%= game.cryptic.difficulty_label %></span>
 
     <p class="fs-3 lh-sm mb-3">
-      <%= game.cryptic.statement %>
+      <%= highlighted_statement(game) %>
       <span class="text-nowrap fw-semibold"><%= game.cryptic.enumeration %></span>
     </p>
 
@@ -19,6 +20,20 @@
     <p class="text-body-secondary mb-0">
       Te quedan <%= pluralize(game.attempts_left, "intento", plural: "intentos") %>.
     </p>
+
+    <% if game.unlocked_hints.any? %>
+      <h2 class="h6 mt-4">Pistas</h2>
+      <ol class="mb-0">
+        <% game.unlocked_hints.each do |hint| %>
+          <li><strong><%= hint_label(hint) %>:</strong> <%= hint_text(game, hint) %></li>
+        <% end %>
+      </ol>
+    <% end %>
+
+    <% if game.next_hint %>
+      <%= button_to next_hint_button_label(game), hint_game_path(game),
+                    class: "btn btn-outline-secondary mt-3" %>
+    <% end %>
   </div>
 </div>
 

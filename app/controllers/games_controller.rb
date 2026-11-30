@@ -6,7 +6,7 @@
 class GamesController < PublicController
   before_action :require_player
   before_action :redirect_to_open_game, only: %i[new create]
-  before_action :set_game, only: %i[show start surrender]
+  before_action :set_game, only: %i[show start hint surrender]
 
   # Una acción que el estado no permite (por ejemplo, Jugar en una partida
   # terminada) vuelve a la partida con el motivo, en lugar de mostrar un error.
@@ -29,6 +29,12 @@ class GamesController < PublicController
   # (Post/Redirect/Get: recargar la página no reenvía el formulario).
   def start
     @game.start!
+    redirect_to game_path(@game)
+  end
+
+  # Siguiente pista, en el orden fijo de Game::HINTS.
+  def hint
+    @game.hint!
     redirect_to game_path(@game)
   end
 

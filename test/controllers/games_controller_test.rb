@@ -170,6 +170,73 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert game.reload.surrendered?
   end
 
+  test "pedir pista suma una y vuelve a la partida" do
+    game = start_game
+
+    post hint_game_path(game)
+
+    assert_redirected_to game_path(game)
+    assert_equal 1, game.reload.hints_used
+  end
+
+  test "sin pistas no se ve ninguna" do
+    camisa = cryptics(:camisa)
+    game = start_game
+
+    get game_path(game)
+
+    assert_select "mark", count: 0
+    assert_no_match camisa.type_label, response.body
+    assert_no_match camisa.help, response.body
+    assert_select "button", text: "Pedir pista 1: tipo (resta puntos)"
+  end
+
+  test "con 2 pistas se ven el tipo y la definición, pero no la ayuda" do
+    camisa = cryptics(:camisa)
+    game = start_game
+    2.times { game.hint! }
+
+    get game_path(game)
+
+    assert_match camisa.type_label, response.body
+    assert_select "mark.bg-warning-subtle", text: "una prenda"
+    assert_select "mark.bg-info-subtle", count: 0
+    assert_no_match camisa.help, response.body
+  end
+
+  test "con 4 pistas se ve la ayuda y ya no está el botón" do
+    camisa = cryptics(:camisa)
+    game = start_game
+    4.times { game.hint! }
+
+    get game_path(game)
+
+    assert_match camisa.help, response.body
+    assert_select "form[action='#{hint_game_path(game)}']", count: 0
+  end
+
+  test "pedir una quinta pista avisa y no suma" do
+    game = start_game
+    4.times { game.hint! }
+
+    post hint_game_path(game)
+
+    assert_redirected_to game_path(game)
+    assert_equal "Ya usaste las 4 pistas.", flash[:alert]
+    assert_equal 4, game.reload.hints_used
+  end
+
+  test "no se puede pedir pista en la partida de otro jugador" do
+    other_game = players(:bloqueado).games.create!(cryptic: cryptics(:camisa))
+    other_game.start!
+    sign_in_player(@player)
+
+    post hint_game_path(other_game)
+
+    assert_response :not_found
+    assert_equal 0, other_game.reload.hints_used
+  end
+
   test "rendirse termina la partida" do
     game = start_game
 

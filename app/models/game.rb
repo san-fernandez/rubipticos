@@ -9,7 +9,9 @@
 # toma siempre en el servidor con Time.current; el navegador no manda tiempos.
 class Game < ApplicationRecord
   MAX_ATTEMPTS = 5
-  MAX_HINTS = 4
+  # Pistas escalonadas, siempre en este orden (regla del enunciado).
+  HINTS = %i[type definitions indicators_and_material help].freeze
+  MAX_HINTS = HINTS.size
 
   # Se lanza cuando se intenta una acción que el estado no permite
   # (por ejemplo, adivinar en una partida terminada).
@@ -45,6 +47,12 @@ class Game < ApplicationRecord
 
   def hints_left = MAX_HINTS - hints_used
 
+  # Pistas ya pagadas, en orden. Con 2 pistas: [:type, :definitions].
+  def unlocked_hints = HINTS.first(hints_used)
+
+  # La próxima pista que se puede pedir, o nil si ya se usaron todas.
+  def next_hint = HINTS[hints_used]
+
   # El jugador tocó "Jugar": arranca el reloj con la hora del servidor.
   # Si ya estaba en juego no hace nada, así tocar dos veces no reinicia el tiempo.
   def start!
@@ -52,6 +60,14 @@ class Game < ApplicationRecord
     raise NotPlayable, "La partida ya terminó." unless pending?
 
     update!(status: "playing", started_at: Time.current)
+  end
+
+  # Pedir la siguiente pista. Resta puntos al resolver (lo calcula ScoreCalculator).
+  def hint!
+    ensure_playing!
+    raise NotPlayable, "Ya usaste las #{MAX_HINTS} pistas." if hints_left.zero?
+
+    update!(hints_used: hints_used + 1)
   end
 
   # Botón Rendirse: revela la respuesta y suma 0 puntos.
