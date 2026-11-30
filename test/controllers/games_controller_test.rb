@@ -85,6 +85,81 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match camisa.answer, response.body
   end
 
+  test "tocar Jugar arranca la partida con la hora del servidor" do
+    game = @player.games.create!(cryptic: cryptics(:camisa))
+    sign_in_player(@player)
+
+    travel_to Time.zone.local(2026, 11, 30, 10, 0, 0) do
+      post start_game_path(game)
+
+      assert game.reload.playing?
+      assert_equal Time.current, game.started_at
+    end
+    assert_redirected_to game_path(game)
+  end
+
+  test "la partida en juego muestra el enunciado y no revela respuesta ni pistas" do
+    camisa = cryptics(:camisa)
+    game = @player.games.create!(cryptic: camisa)
+    game.start!
+    sign_in_player(@player)
+
+    get game_path(game)
+
+    assert_response :success
+    assert_match camisa.statement, response.body
+    assert_match camisa.enumeration, response.body
+    assert_match "Te quedan 5 intentos", response.body
+    assert_no_match camisa.answer, response.body
+    assert_no_match camisa.explanation, response.body
+    assert_no_match camisa.help, response.body
+    assert_no_match camisa.type_label, response.body
+  end
+
+  test "tocar Jugar dos veces no reinicia el reloj" do
+    game = @player.games.create!(cryptic: cryptics(:camisa))
+    game.start!
+    first_start = game.started_at
+    sign_in_player(@player)
+
+    travel 5.minutes do
+      post start_game_path(game)
+    end
+
+    assert_equal first_start, game.reload.started_at
+  end
+
+  test "tocar Jugar en una partida terminada avisa y no la cambia" do
+    game = @player.games.create!(cryptic: cryptics(:camisa), status: "surrendered", started_at: Time.current)
+    sign_in_player(@player)
+
+    post start_game_path(game)
+
+    assert_redirected_to game_path(game)
+    assert_equal "La partida ya terminó.", flash[:alert]
+    assert game.reload.surrendered?
+  end
+
+  test "no se puede arrancar la partida de otro jugador" do
+    other_game = players(:bloqueado).games.create!(cryptic: cryptics(:camisa))
+    sign_in_player(@player)
+
+    post start_game_path(other_game)
+
+    assert_response :not_found
+    assert other_game.reload.pending?
+  end
+
+  test "con una partida en juego, volver a Jugar la retoma" do
+    game = @player.games.create!(cryptic: cryptics(:camisa))
+    game.start!
+    sign_in_player(@player)
+
+    get new_game_path
+
+    assert_redirected_to game_path(game)
+  end
+
   test "no se puede ver la partida de otro jugador" do
     other_game = players(:bloqueado).games.create!(cryptic: cryptics(:camisa))
     sign_in_player(@player)

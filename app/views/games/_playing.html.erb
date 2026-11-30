@@ -1,0 +1,17 @@
+<%# En juego: enunciado y enumeración. Nada de respuesta, explicación ni pistas sin pedir. %>
+<div class="card">
+  <div class="card-body py-4">
+    <span class="badge text-bg-secondary mb-3"><%= game.cryptic.difficulty_label %></span>
+
+    <p class="fs-3 lh-sm mb-3">
+      <%= game.cryptic.statement %>
+      <span class="text-nowrap fw-semibold"><%= game.cryptic.enumeration %></span>
+    </p>
+
+    <%# Acá va el cronómetro (parte 3.4). %>
+
+    <p class="text-body-secondary mb-0">
+      Te quedan <%= pluralize(game.attempts_left, "intento", plural: "intentos") %>.
+    </p>
+  </div>
+</div>

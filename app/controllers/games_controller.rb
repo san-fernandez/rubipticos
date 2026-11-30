@@ -6,7 +6,13 @@
 class GamesController < PublicController
   before_action :require_player
   before_action :redirect_to_open_game, only: %i[new create]
-  before_action :set_game, only: :show
+  before_action :set_game, only: %i[show start]
+
+  # Una acción que el estado no permite (por ejemplo, Jugar en una partida
+  # terminada) vuelve a la partida con el motivo, en lugar de mostrar un error.
+  rescue_from Game::NotPlayable do |error|
+    redirect_to game_path(@game), alert: error.message
+  end
 
   def new; end
 
@@ -18,6 +24,13 @@ class GamesController < PublicController
   end
 
   def show; end
+
+  # Botón Jugar: arranca el reloj en el servidor y vuelve a la partida
+  # (Post/Redirect/Get: recargar la página no reenvía el formulario).
+  def start
+    @game.start!
+    redirect_to game_path(@game)
+  end
 
   private
 
