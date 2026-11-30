@@ -58,6 +58,11 @@ class GamesHelperTest < ActionView::TestCase
     assert_equal "Mi metido en el hogar", html
   end
 
+  test "el título de la partida rendida depende de cómo terminó" do
+    assert_equal "Te rendiste", surrendered_title(Game.new(attempts_count: 2))
+    assert_equal "Se terminaron los intentos", surrendered_title(Game.new(attempts_count: Game::MAX_ATTEMPTS))
+  end
+
   test "la pista 3 de una doble definición avisa que no hay indicador ni material" do
     text = hint_text(game_with(cryptics(:gato_inactivo), hints_used: 3), :indicators_and_material)
 

@@ -170,6 +170,98 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert game.reload.surrendered?
   end
 
+  test "el formulario de respuesta aparece recién al tocar Jugar" do
+    game = @player.games.create!(cryptic: cryptics(:camisa))
+    sign_in_player(@player)
+
+    get game_path(game)
+    assert_select "input[name='answer']", count: 0
+
+    game.start!
+    get game_path(game)
+    assert_select "form[action='#{guess_game_path(game)}'] input[name='answer'][autocomplete='off']"
+  end
+
+  test "una respuesta incorrecta avisa cuántos intentos quedan sin revelar la respuesta" do
+    game = start_game
+
+    post guess_game_path(game), params: { answer: "casa" }
+
+    assert_redirected_to game_path(game)
+    assert_equal "No es correcta. Te quedan 4 intentos.", flash[:alert]
+    assert_no_match "CAMISA", flash[:alert]
+    assert_equal 1, game.reload.attempts_count
+  end
+
+  test "una respuesta vacía avisa y no suma" do
+    game = start_game
+
+    post guess_game_path(game), params: { answer: "" }
+
+    assert_equal "Escribí una respuesta.", flash[:alert]
+    assert_equal 0, game.reload.attempts_count
+  end
+
+  test "answer mandado como array o hash se trata como vacío, sin error" do
+    game = start_game
+
+    post guess_game_path(game), params: { answer: [ "camisa" ] }
+    assert_redirected_to game_path(game)
+    assert_equal "Escribí una respuesta.", flash[:alert]
+
+    post guess_game_path(game), params: { answer: { trampa: "camisa" } }
+    assert_redirected_to game_path(game)
+    assert_equal "Escribí una respuesta.", flash[:alert]
+
+    assert game.reload.playing?
+    assert_equal 0, game.attempts_count
+  end
+
+  test "acertar muestra la partida resuelta con la respuesta y la explicación" do
+    camisa = cryptics(:camisa)
+    game = start_game
+
+    post guess_game_path(game), params: { answer: "Camisa" }
+    follow_redirect!
+
+    assert game.reload.solved?
+    assert_match "¡Correcto!", response.body
+    assert_match camisa.answer, response.body
+    assert_match camisa.explanation, response.body
+  end
+
+  test "cinco fallos muestran que se terminaron los intentos y la respuesta" do
+    game = start_game
+
+    5.times { post guess_game_path(game), params: { answer: "casa" } }
+    follow_redirect!
+
+    assert game.reload.surrendered?
+    assert_match "Se terminaron los intentos", response.body
+    assert_match "CAMISA", response.body
+  end
+
+  test "no se puede responder en la partida de otro jugador" do
+    other_game = players(:bloqueado).games.create!(cryptic: cryptics(:camisa))
+    other_game.start!
+    sign_in_player(@player)
+
+    post guess_game_path(other_game), params: { answer: "camisa" }
+
+    assert_response :not_found
+    assert other_game.reload.playing?
+  end
+
+  test "responder en una partida terminada avisa y no la cambia" do
+    game = start_game
+    game.surrender!
+
+    post guess_game_path(game), params: { answer: "camisa" }
+
+    assert_equal "La partida no está en juego.", flash[:alert]
+    assert game.reload.surrendered?
+  end
+
   test "pedir pista suma una y vuelve a la partida" do
     game = start_game
 

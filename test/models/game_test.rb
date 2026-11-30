@@ -100,6 +100,71 @@ class GameTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::StatementInvalid) { @game.save(validate: false) }
   end
 
+  test "guess! compara normalizado: mayúsculas, tildes, espacios y signos no importan" do
+    @game.start!
+
+    assert_equal :solved, @game.guess!(" Camísa! ")
+    assert @game.reload.solved?
+    assert_equal 1, @game.attempts_count
+  end
+
+  test "guess! distingue la Ñ de la N" do
+    @game.start!
+    @game.cryptic.answer = "AÑO" # solo en memoria, no se guarda
+
+    assert_equal :wrong, @game.guess!("ano")
+    assert_equal :solved, @game.guess!("año")
+  end
+
+  test "una respuesta incorrecta suma un intento y la partida sigue" do
+    @game.start!
+
+    assert_equal :wrong, @game.guess!("casa")
+    assert_equal 1, @game.reload.attempts_count
+    assert @game.playing?
+  end
+
+  test "una respuesta vacía no consume intento" do
+    @game.start!
+
+    assert_equal :empty, @game.guess!("")
+    assert_equal :empty, @game.guess!("¿?")
+    assert_equal 0, @game.reload.attempts_count
+  end
+
+  test "el quinto fallo termina la partida como rendida con 0 puntos" do
+    @game.start!
+    4.times { assert_equal :wrong, @game.guess!("casa") }
+
+    assert_equal :out_of_attempts, @game.guess!("casa")
+    @game.reload
+    assert @game.surrendered?
+    assert_equal 5, @game.attempts_count
+    assert_equal 0, @game.points
+    assert_not_nil @game.finished_at
+  end
+
+  test "acertar guarda el tiempo del servidor" do
+    travel_to Time.zone.local(2026, 11, 30, 10, 0, 0) do
+      @game.start!
+      travel 90.seconds
+      @game.guess!("camisa")
+
+      @game.reload
+      assert @game.solved?
+      assert_equal Time.current, @game.finished_at
+      assert_equal 90, @game.elapsed_seconds
+    end
+  end
+
+  test "no se puede responder antes de tocar Jugar ni con la partida terminada" do
+    assert_raises(Game::NotPlayable) { @game.guess!("camisa") }
+
+    @game.start!
+    @game.surrender!
+    assert_raises(Game::NotPlayable) { @game.guess!("camisa") }
+  end
+
   test "hint! suma de a una pista y las desbloquea en orden" do
     @game.start!
     @game.hint!

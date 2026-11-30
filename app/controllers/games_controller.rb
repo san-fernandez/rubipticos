@@ -6,7 +6,7 @@
 class GamesController < PublicController
   before_action :require_player
   before_action :redirect_to_open_game, only: %i[new create]
-  before_action :set_game, only: %i[show start hint surrender]
+  before_action :set_game, only: %i[show start guess hint surrender]
 
   # Una acción que el estado no permite (por ejemplo, Jugar en una partida
   # terminada) vuelve a la partida con el motivo, en lugar de mostrar un error.
@@ -32,6 +32,12 @@ class GamesController < PublicController
     redirect_to game_path(@game)
   end
 
+  # Un intento de respuesta. La comparación la hace el modelo; acá solo se elige el aviso.
+  def guess
+    result = @game.guess!(answer_param)
+    redirect_to game_path(@game), alert: guess_alert(result)
+  end
+
   # Siguiente pista, en el orden fijo de Game::HINTS.
   def hint
     @game.hint!
@@ -45,6 +51,22 @@ class GamesController < PublicController
   end
 
   private
+
+  # La respuesta siempre llega al modelo como String. Si alguien manda a mano
+  # answer[]=... o answer[x]=..., se trata como vacía. No se usa params.expect
+  # porque rechaza el texto vacío con un 400, y vacío es un caso válido (no consume intento).
+  def answer_param
+    answer = params[:answer]
+    answer.is_a?(String) ? answer : ""
+  end
+
+  # Acertar o agotar los intentos no lleva aviso: lo dice la pantalla de la partida.
+  def guess_alert(result)
+    case result
+    when :empty then "Escribí una respuesta."
+    when :wrong then "No es correcta. Te quedan #{helpers.pluralize(@game.attempts_left, 'intento', plural: 'intentos')}."
+    end
+  end
 
   # Una sola partida abierta a la vez: si hay una pendiente o en juego, se retoma.
   # También en create, por si mandan el formulario desde otra pestaña.

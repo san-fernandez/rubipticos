@@ -21,6 +21,17 @@
       Te quedan <%= pluralize(game.attempts_left, "intento", plural: "intentos") %>.
     </p>
 
+    <%# Cada intento se valida en el servidor (Game#guess!). %>
+    <%= form_with url: guess_game_path(game), method: :post, class: "mt-3" do |form| %>
+      <%= form.label :answer, "Tu respuesta", class: "form-label" %>
+      <div class="d-flex flex-column flex-sm-row gap-2">
+        <%= form.text_field :answer, class: "form-control form-control-lg",
+                                     required: true, autofocus: true, autocomplete: "off",
+                                     autocapitalize: "characters", spellcheck: false %>
+        <%= form.submit "Responder", class: "btn btn-primary btn-lg" %>
+      </div>
+    <% end %>
+
     <% if game.unlocked_hints.any? %>
       <h2 class="h6 mt-4">Pistas</h2>
       <ol class="mb-0">

@@ -62,6 +62,33 @@ class Game < ApplicationRecord
     update!(status: "playing", started_at: Time.current)
   end
 
+  # Un intento de respuesta, validado en el servidor. Se compara normalizado
+  # (TextNormalizer: sin tildes, mayúsculas, espacios ni signos; Ñ distinta de N).
+  # Devuelve qué pasó, para que el controlador elija el aviso:
+  #   :empty           vacío al normalizar: no consume intento
+  #   :solved          acertó (el intento correcto también cuenta)
+  #   :wrong           falló y le quedan intentos
+  #   :out_of_attempts falló el último: termina rendida, con 0 puntos
+  def guess!(text)
+    ensure_playing!
+    guess = TextNormalizer.call(text)
+    return :empty if guess.empty?
+
+    # Se suma acá y se guarda junto con el resto en una sola escritura.
+    self.attempts_count += 1
+
+    if guess == cryptic.normalized_answer
+      solve!
+      :solved
+    elsif attempts_left.zero?
+      finish!("surrendered")
+      :out_of_attempts
+    else
+      save!
+      :wrong
+    end
+  end
+
   # Pedir la siguiente pista. Resta puntos al resolver (lo calcula ScoreCalculator).
   def hint!
     ensure_playing!
@@ -81,6 +108,13 @@ class Game < ApplicationRecord
   # Responder, pedir pista y rendirse solo se pueden con la partida en juego.
   def ensure_playing!
     raise NotPlayable, "La partida no está en juego." unless playing?
+  end
+
+  # Acertó: la partida queda resuelta con el tiempo del servidor.
+  # Los puntos y la racha (StreakUpdater y ScoreCalculator de P3) se agregan en la parte 4.4.
+  def solve!
+    now = Time.current
+    update!(status: "solved", finished_at: now, elapsed_seconds: (now - started_at).round)
   end
 
   # Cierra la partida sin puntos (rendirse o agotar los intentos).

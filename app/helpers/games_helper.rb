@@ -23,6 +23,11 @@ module GamesHelper
 
   def hint_label(hint) = HINT_LABELS.fetch(hint)
 
+  # Una partida rendida terminó por el botón o por agotar los intentos.
+  def surrendered_title(game)
+    game.attempts_left.zero? ? "Se terminaron los intentos" : "Te rendiste"
+  end
+
   # "Pedir pista 2: definición (resta puntos)"
   def next_hint_button_label(game)
     "Pedir pista #{game.hints_used + 1}: #{hint_label(game.next_hint).downcase} (resta puntos)"
