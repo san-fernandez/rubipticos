@@ -116,6 +116,27 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match camisa.type_label, response.body
   end
 
+  test "la partida en juego tiene el cronómetro conectado a la hora de inicio" do
+    game = @player.games.create!(cryptic: cryptics(:camisa))
+    game.start!
+    sign_in_player(@player)
+
+    get game_path(game)
+
+    assert_select "[data-controller='cronometro'][data-cronometro-inicio-value='#{game.started_at.to_i}']" do
+      assert_select "[data-cronometro-target='reloj']"
+    end
+  end
+
+  test "la partida pendiente no tiene cronómetro" do
+    game = @player.games.create!(cryptic: cryptics(:camisa))
+    sign_in_player(@player)
+
+    get game_path(game)
+
+    assert_select "[data-controller='cronometro']", count: 0
+  end
+
   test "tocar Jugar dos veces no reinicia el reloj" do
     game = @player.games.create!(cryptic: cryptics(:camisa))
     game.start!

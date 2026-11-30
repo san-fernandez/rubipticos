@@ -8,7 +8,13 @@
       <span class="text-nowrap fw-semibold"><%= game.cryptic.enumeration %></span>
     </p>
 
-    <%# Acá va el cronómetro (parte 3.4). %>
+    <%# Reloj visual (Stimulus). El tiempo oficial lo calcula el servidor. %>
+    <p class="fs-5 mb-2" role="timer"
+       data-controller="cronometro"
+       data-cronometro-inicio-value="<%= game.started_at.to_i %>">
+      <i class="bi bi-stopwatch" aria-hidden="true"></i>
+      <span class="font-monospace" data-cronometro-target="reloj">0:00</span>
+    </p>
 
     <p class="text-body-secondary mb-0">
       Te quedan <%= pluralize(game.attempts_left, "intento", plural: "intentos") %>.
