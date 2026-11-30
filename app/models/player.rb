@@ -20,8 +20,10 @@ class Player < ApplicationRecord
   scope :visible, -> { where(blocked: false) }
 
   # Búsqueda del admin por parte del nombre, sin distinguir mayúsculas.
+  # SQLite no toma la barra como escape salvo que se lo indique con ESCAPE:
+  # sin eso, el "\_" que genera sanitize_sql_like no encuentra "Pedrito_2".
   scope :name_like, lambda { |text|
-    text.present? ? where("lower(name) LIKE ?", "%#{sanitize_sql_like(text.downcase)}%") : all
+    text.present? ? where("lower(name) LIKE ? ESCAPE '\\'", "%#{sanitize_sql_like(text.downcase)}%") : all
   }
 
   # Primera variante libre del nombre: "Pedrito" → "Pedrito_2", "Pedrito_3"...

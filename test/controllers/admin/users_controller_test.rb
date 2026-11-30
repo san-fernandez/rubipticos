@@ -12,6 +12,13 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr", User.count
   end
 
+  test "no muestra el botón de desactivar en la fila propia" do
+    get admin_users_path
+
+    assert_select "tr#user_#{users(:admin).id} button", count: 0
+    assert_select "tr#user_#{users(:editor).id} button", text: "Desactivar"
+  end
+
   test "crea un usuario con rol" do
     assert_difference "User.count", 1 do
       post admin_users_path, params: { user: { email_address: "nuevo@rubipticos.test", password: "secreto123",

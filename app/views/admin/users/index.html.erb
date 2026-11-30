@@ -31,7 +31,10 @@
           <td>
             <div class="d-flex gap-2 justify-content-end">
               <%= link_to "Editar", edit_admin_user_path(user), class: "btn btn-sm btn-outline-primary" %>
-              <%= render "active_toggle", user: %>
+              <%# No se ofrece desactivarse a uno mismo (el modelo igual lo rechaza). %>
+              <% unless user == Current.user %>
+                <%= render "active_toggle", user: %>
+              <% end %>
             </div>
           </td>
         </tr>
