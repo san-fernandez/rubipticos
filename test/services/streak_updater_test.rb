@@ -41,4 +41,14 @@ class StreakUpdaterTest < ActiveSupport::TestCase
     assert_equal 1, @player.reload.current_streak
     assert_equal 2, @player.best_streak
   end
+
+  test "actualiza la racha aunque el admin haya bloqueado un término de su nombre después" do
+    player = Player.create!(name: "ElGil99")
+    BlockedName.create!(term: "gil")
+
+    days = StreakUpdater.call(player: player, date: @day)
+
+    assert_equal 1, days
+    assert_equal 1, player.reload.current_streak
+  end
 end

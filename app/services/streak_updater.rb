@@ -9,12 +9,15 @@
 # Rendirse no pasa por acá, así que no suma.
 class StreakUpdater
   def self.call(player:, date:)
-    player.current_streak = new_streak(player, date)
-    player.best_streak = [ player.best_streak, player.current_streak ].max
-    player.last_solved_on = date
-    player.save!
+    current_streak = new_streak(player, date)
+    best_streak = [ player.best_streak, current_streak ].max
 
-    player.current_streak
+    # update_columns guarda solo las columnas de la racha, sin volver a validar
+    # el jugador. Si se usara save!, también se validaría el nombre: un jugador
+    # cuyo nombre contiene un término que el admin bloqueó después ya no podría resolver más crípticos.
+    player.update_columns(current_streak: current_streak, best_streak: best_streak, last_solved_on: date)
+
+    current_streak
   end
 
   def self.new_streak(player, date)
