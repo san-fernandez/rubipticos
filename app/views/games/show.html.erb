@@ -1,0 +1,8 @@
+<% content_for :title, "Partida" %>
+
+<div class="row justify-content-center">
+  <div class="col-12 col-md-10 col-lg-8">
+    <%# Un parcial por estado: _pending, _playing, _solved, _surrendered. %>
+    <%= render @game.status, game: @game %>
+  </div>
+</div>

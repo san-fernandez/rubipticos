@@ -1,0 +1,15 @@
+<%# Antes de tocar Jugar: ni enunciado, ni enumeración, ni respuesta. %>
+<div class="card text-center">
+  <div class="card-body py-4">
+    <p class="mb-1 text-body-secondary">Te tocó un críptico</p>
+    <h1 class="h3 mb-3"><%= game.cryptic.difficulty_label %></h1>
+
+    <ul class="list-unstyled mb-4">
+      <li>El reloj arranca cuando tocás <strong>Jugar</strong>.</li>
+      <li>Tenés <%= Game::MAX_ATTEMPTS %> intentos y hasta <%= Game::MAX_HINTS %> pistas.</li>
+      <li>Cada pista resta puntos. No hay tiempo límite.</li>
+    </ul>
+
+    <%= button_to "Jugar", start_game_path(game), class: "btn btn-primary btn-lg px-5" %>
+  </div>
+</div>
