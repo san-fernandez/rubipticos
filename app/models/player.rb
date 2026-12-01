@@ -8,6 +8,9 @@ class Player < ApplicationRecord
 
   has_secure_token :token
 
+  # Racha efectiva e insignia (Persona 3): app/models/concerns/player_scoring.rb
+  include PlayerScoring
+
   normalizes :name, with: ->(name) { name.strip }
 
   # La unicidad sin mayúsculas también está en la base:
