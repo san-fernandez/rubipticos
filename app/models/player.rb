@@ -10,6 +10,9 @@ class Player < ApplicationRecord
 
   # Racha efectiva e insignia (Persona 3): app/models/concerns/player_scoring.rb
   include PlayerScoring
+  # Partidas del jugador (P2). Los jugadores nunca se borran, así que no hace
+  # falta dependent:.
+  has_many :games
 
   normalizes :name, with: ->(name) { name.strip }
 

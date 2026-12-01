@@ -1,0 +1,19 @@
+<% content_for :title, "Jugar" %>
+
+<div class="row justify-content-center">
+  <div class="col-12 col-md-10 col-lg-8 text-center">
+    <h1 class="h3 mb-2">¿Qué dificultad querés?</h1>
+    <p class="text-body-secondary mb-4">Te toca un críptico al azar que todavía no jugaste.</p>
+
+    <div class="row g-3">
+      <% Cryptic::DIFFICULTIES.each do |difficulty| %>
+        <div class="col-12 col-sm-4 d-grid">
+          <%= button_to Cryptic::DIFFICULTY_LABELS.fetch(difficulty), games_path,
+                        params: { difficulty: },
+                        class: "btn btn-outline-primary btn-lg w-100",
+                        form_class: "d-grid" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
