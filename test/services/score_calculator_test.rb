@@ -3,29 +3,13 @@
 require "test_helper"
 
 class ScoreCalculatorTest < ActiveSupport::TestCase
-  # Todavía no existe el modelo Game (es de la Persona 2). Mientras tanto se usa
-  # una partida de prueba que responde a los mismos métodos que usa ScoreCalculator.
-  FakeGame = Struct.new(:cryptic, :elapsed_seconds, :hints_used, :daily, keyword_init: true) do
-    def daily?
-      daily
-    end
-  end
-
-  # Configuración inicial del enunciado: 100 puntos por tipo, multiplicadores 1, 2 y 3.
-  setup do
-    Cryptic::TYPES.each do |cryptic_type|
-      TypeScore.create!(cryptic_type: cryptic_type, points: TypeScore::DEFAULT_POINTS)
-    end
-
-    DifficultySetting::DEFAULTS.each do |difficulty, values|
-      DifficultySetting.create!(difficulty: difficulty, multiplier: values[:multiplier],
-                                reference_seconds: values[:reference_seconds])
-    end
-  end
+  # La configuración inicial del enunciado (100 puntos por tipo y multiplicadores
+  # 1, 2 y 3) la cargan los fixtures de type_scores y difficulty_settings.
 
   # Por defecto: críptico medio (CAMISA), resuelto rápido, sin pistas y no diario.
+  # Game.new arma la partida sin guardarla: ScoreCalculator solo lee sus datos.
   def build_game(cryptic: cryptics(:camisa), elapsed_seconds: 100, hints_used: 0, daily: false)
-    FakeGame.new(cryptic: cryptic, elapsed_seconds: elapsed_seconds, hints_used: hints_used, daily: daily)
+    Game.new(cryptic: cryptic, elapsed_seconds: elapsed_seconds, hints_used: hints_used, daily: daily)
   end
 
   test "el ejemplo del enunciado da 144 puntos" do

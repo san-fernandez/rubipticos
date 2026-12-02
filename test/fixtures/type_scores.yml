@@ -1,0 +1,54 @@
+# Configuración inicial del enunciado: 100 puntos para cada tipo de críptico.
+# Es la misma que carga db/seeds.rb, así los tests que resuelven partidas pueden calcular puntos.
+
+anagrama:
+  cryptic_type: anagrama
+  points: 100
+
+oculta:
+  cryptic_type: oculta
+  points: 100
+
+charada:
+  cryptic_type: charada
+  points: 100
+
+contenedor:
+  cryptic_type: contenedor
+  points: 100
+
+inversion:
+  cryptic_type: inversion
+  points: 100
+
+supresion:
+  cryptic_type: supresion
+  points: 100
+
+homofono:
+  cryptic_type: homofono
+  points: 100
+
+doble_definicion:
+  cryptic_type: doble_definicion
+  points: 100
+
+iniciales:
+  cryptic_type: iniciales
+  points: 100
+
+finales:
+  cryptic_type: finales
+  points: 100
+
+sustitucion:
+  cryptic_type: sustitucion
+  points: 100
+
+simbolos:
+  cryptic_type: simbolos
+  points: 100
+
+combinada:
+  cryptic_type: combinada
+  points: 100
