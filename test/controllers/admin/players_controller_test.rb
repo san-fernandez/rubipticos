@@ -60,4 +60,15 @@ class Admin::PlayersControllerTest < ActionDispatch::IntegrationTest
       assert_equal Time.current, Setting.current.leaderboard_reset_at
     end
   end
+
+  test "muestra los puntos y la cantidad de partidas de cada jugador" do
+    now = Time.current
+    Game.create!(player: players(:pedrito), cryptic: cryptics(:camisa), status: "solved", started_at: now - 60,
+                 finished_at: now, elapsed_seconds: 60, points: 144)
+
+    get admin_players_path, params: { q: "Pedrito" }
+
+    assert_select "#player_#{players(:pedrito).id} td", text: "144"
+    assert_select "#player_#{players(:pedrito).id} td", text: "1"
+  end
 end

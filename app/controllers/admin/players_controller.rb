@@ -9,6 +9,8 @@ class Admin::PlayersController < Admin::BaseController
   def index
     @query = params[:q]
     @players = Player.name_like(@query).order(:name).page(params[:page]).per(PER_PAGE)
+    # Puntos y partidas de toda la página en dos consultas (servicio de P3, sin N+1).
+    @totals = PlayerTotals.for_all(@players.map(&:id))
     @leaderboard_reset_at = Setting.current.leaderboard_reset_at
   end
 
