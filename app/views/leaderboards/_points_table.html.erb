@@ -1,0 +1,28 @@
+<%# Pestañas de puntos. En el celular se ven todas las columnas: la tabla se desliza de costado (table-responsive). %>
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead>
+      <tr>
+        <th class="text-end">#</th>
+        <th>Jugador</th>
+        <th class="text-end">Puntos</th>
+        <th class="text-end">Resueltos</th>
+        <th class="text-end">Tiempo promedio</th>
+        <th class="text-end">Sin pistas</th>
+        <th class="text-end">Racha</th>
+        <th>Insignia</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.each do |row| %>
+        <%= render "points_row", row: row %>
+      <% end %>
+    </tbody>
+    <% if my_row && my_row.position > Leaderboard::TOP %>
+      <%# El jugador actual no está en el top 20: su posición va al pie. %>
+      <tfoot>
+        <%= render "points_row", row: my_row %>
+      </tfoot>
+    <% end %>
+  </table>
+</div>

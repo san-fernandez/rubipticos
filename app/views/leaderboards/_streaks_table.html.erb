@@ -1,0 +1,24 @@
+<%# Pestaña Mejores rachas: racha activa y, en empate, mejor racha. %>
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead>
+      <tr>
+        <th class="text-end">#</th>
+        <th>Jugador</th>
+        <th class="text-end">Racha actual</th>
+        <th class="text-end">Mejor racha</th>
+        <th>Insignia</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.each do |row| %>
+        <%= render "streaks_row", row: row %>
+      <% end %>
+    </tbody>
+    <% if my_row && my_row.position > Leaderboard::TOP %>
+      <tfoot>
+        <%= render "streaks_row", row: my_row %>
+      </tfoot>
+    <% end %>
+  </table>
+</div>
