@@ -9,6 +9,10 @@
 # Rendirse no pasa por acá, así que no suma.
 class StreakUpdater
   def self.call(player:, date:)
+    # Si llega una fecha anterior al último día resuelto, no se toca nada: la
+    # racha no puede ir para atrás. Con Date.current no pasa, pero así queda cerrado.
+    return player.current_streak if player.last_solved_on && date < player.last_solved_on
+
     current_streak = new_streak(player, date)
     best_streak = [ player.best_streak, current_streak ].max
 

@@ -51,4 +51,14 @@ class StreakUpdaterTest < ActiveSupport::TestCase
     assert_equal 1, days
     assert_equal 1, player.reload.current_streak
   end
+
+  test "si llega una fecha anterior al último día resuelto, no cambia nada" do
+    StreakUpdater.call(player: @player, date: @day)
+    StreakUpdater.call(player: @player, date: @day + 1)
+    days = StreakUpdater.call(player: @player, date: @day - 5)
+
+    assert_equal 2, days
+    assert_equal 2, @player.reload.current_streak
+    assert_equal @day + 1, @player.last_solved_on
+  end
 end
