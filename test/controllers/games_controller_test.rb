@@ -291,8 +291,8 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     get game_path(game)
 
     assert_match camisa.type_label, response.body
-    assert_select "mark.bg-warning-subtle", text: "una prenda"
-    assert_select "mark.bg-info-subtle", count: 0
+    assert_select "mark.text-bg-warning", text: "una prenda"
+    assert_select "mark.text-bg-info", count: 0
     assert_no_match camisa.help, response.body
   end
 

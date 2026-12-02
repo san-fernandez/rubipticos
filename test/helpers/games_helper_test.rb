@@ -23,14 +23,14 @@ class GamesHelperTest < ActionView::TestCase
   test "con la pista 2 se marca solo la definición" do
     html = highlighted_statement(game_with(cryptics(:camisa), hints_used: 2))
 
-    assert_equal 'Mi metido en el hogar da <mark class="bg-warning-subtle">una prenda</mark>', html
+    assert_equal 'Mi metido en el hogar da <mark class="text-bg-warning">una prenda</mark>', html
   end
 
   test "con la pista 3 se marcan también el indicador y el material" do
     html = highlighted_statement(game_with(cryptics(:camisa), hints_used: 3))
 
-    assert_equal '<mark class="bg-success-subtle">Mi</mark> <mark class="bg-info-subtle">metido en</mark> ' \
-                 '<mark class="bg-success-subtle">el hogar</mark> da <mark class="bg-warning-subtle">una prenda</mark>',
+    assert_equal '<mark class="text-bg-success">Mi</mark> <mark class="text-bg-info">metido en</mark> ' \
+                 '<mark class="text-bg-success">el hogar</mark> da <mark class="text-bg-warning">una prenda</mark>',
                  html
   end
 
@@ -40,8 +40,8 @@ class GamesHelperTest < ActionView::TestCase
 
     html = highlighted_statement(game_with(cryptic, hints_used: 3))
 
-    assert_includes html, 'Calcio</mark> <mark class="bg-info-subtle">y</mark> <mark'
-    assert_includes html, '<mark class="bg-warning-subtle">el desayuno porteño</mark>'
+    assert_includes html, 'Calcio</mark> <mark class="text-bg-info">y</mark> <mark'
+    assert_includes html, '<mark class="text-bg-warning">el desayuno porteño</mark>'
   end
 
   test "el HTML del enunciado se escapa y las marcas siguen funcionando" do
@@ -49,7 +49,7 @@ class GamesHelperTest < ActionView::TestCase
 
     html = highlighted_statement(game_with(cryptic, hints_used: 2))
 
-    assert_equal '&lt;b&gt;Ojo&lt;/b&gt; da <mark class="bg-warning-subtle">una prenda</mark>', html
+    assert_equal '&lt;b&gt;Ojo&lt;/b&gt; da <mark class="text-bg-warning">una prenda</mark>', html
   end
 
   test "un fragmento que no está en el enunciado se ignora" do

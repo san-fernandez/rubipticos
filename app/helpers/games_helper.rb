@@ -7,9 +7,12 @@ module GamesHelper
     indicators_and_material: "Indicador y material", help: "Ayuda"
   }.freeze
 
-  # Clases de Bootstrap para cada parte resaltada del enunciado.
+  # Clases de Bootstrap para cada parte resaltada del enunciado (amarillo,
+  # celeste y verde, como dice la lista de pistas). text-bg-* usa el color pleno,
+  # igual en tema claro y oscuro, y elige el color del texto para que se lea.
+  # Los bg-*-subtle se oscurecían en el tema oscuro y casi no se distinguían.
   MARK_CLASSES = {
-    definition: "bg-warning-subtle", indicator: "bg-info-subtle", material: "bg-success-subtle"
+    definition: "text-bg-warning", indicator: "text-bg-info", material: "text-bg-success"
   }.freeze
 
   # Mismo formato que el cronómetro: 247 => "4:07"; desde la hora, 3847 => "1:04:07".
