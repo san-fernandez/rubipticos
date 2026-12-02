@@ -20,6 +20,22 @@ Setting.current
 
 puts "Admin de prueba: #{admin.email_address} / rubipticos2026"
 
+# --- Puntajes ---
+# Valores iniciales del enunciado: 100 puntos para cada tipo y multiplicadores 1, 2 y 3.
+# find_or_create_by! solo crea la fila si no existe: no pisa lo que haya cambiado el admin.
+Cryptic::TYPES.each do |cryptic_type|
+  TypeScore.find_or_create_by!(cryptic_type: cryptic_type) do |type_score|
+    type_score.points = TypeScore::DEFAULT_POINTS
+  end
+end
+
+DifficultySetting::DEFAULTS.each do |difficulty, values|
+  DifficultySetting.find_or_create_by!(difficulty: difficulty) do |setting|
+    setting.multiplier = values[:multiplier]
+    setting.reference_seconds = values[:reference_seconds]
+  end
+end
+
 # --- Catálogo de crípticos ---
 # Se carga con el mismo sincronizador que usa el admin, por HTTP (necesita internet,
 # o que la URL de la configuración apunte a un servidor local).

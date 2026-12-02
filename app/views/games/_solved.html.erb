@@ -1,0 +1,30 @@
+<%# Resuelta: se revelan respuesta y explicación. Los puntos se agregan en la parte 4.4. %>
+<div class="card border-success">
+  <div class="card-body py-4">
+    <h1 class="h4 mb-3 text-success">¡Correcto!</h1>
+
+    <p class="fs-5 text-body-secondary mb-3">
+      <%= game.cryptic.statement %>
+      <span class="text-nowrap"><%= game.cryptic.enumeration %></span>
+    </p>
+
+    <p class="fs-2 fw-bold mb-3"><%= game.cryptic.answer %></p>
+
+    <% if game.cryptic.explanation.present? %>
+      <p class="mb-4"><%= game.cryptic.explanation %></p>
+    <% end %>
+
+    <dl class="row mb-0">
+      <dt class="col-6 col-sm-3">Tiempo</dt>
+      <dd class="col-6 col-sm-3"><%= format_seconds(game.elapsed_seconds) %></dd>
+      <dt class="col-6 col-sm-3">Intentos</dt>
+      <dd class="col-6 col-sm-3"><%= game.attempts_count %></dd>
+      <dt class="col-6 col-sm-3">Pistas</dt>
+      <dd class="col-6 col-sm-3"><%= game.hints_used %></dd>
+    </dl>
+  </div>
+</div>
+
+<div class="d-grid d-sm-flex justify-content-sm-end mt-3">
+  <%= link_to "Jugar otro", new_game_path, class: "btn btn-primary" %>
+</div>

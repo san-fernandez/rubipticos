@@ -85,4 +85,16 @@ class PlayerTest < ActiveSupport::TestCase
     assert_includes Player.visible, players(:pedrito)
     assert_not_includes Player.visible, players(:bloqueado)
   end
+
+  test "name_like encuentra nombres con guion bajo" do
+    player = Player.create!(name: "Pedrito_2")
+
+    assert_equal [ player ], Player.name_like("o_2").to_a
+  end
+
+  test "name_like toma el guion bajo literal, no como comodín" do
+    Player.create!(name: "Pedritox2")
+
+    assert_empty Player.name_like("o_2")
+  end
 end
