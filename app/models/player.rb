@@ -8,6 +8,10 @@ class Player < ApplicationRecord
 
   has_secure_token :token
 
+  # Partidas del jugador (P2). Los jugadores nunca se borran, así que no hace
+  # falta dependent:.
+  has_many :games
+
   normalizes :name, with: ->(name) { name.strip }
 
   # La unicidad sin mayúsculas también está en la base:

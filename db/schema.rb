@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_140001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_143603) do
   create_table "blocked_names", force: :cascade do |t|
     t.string "term", null: false
     t.datetime "created_at", null: false
@@ -52,6 +52,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_140001) do
     t.check_constraint "difficulty IN ('facil', 'medio', 'avanzado')", name: "difficulty_settings_difficulty_check"
     t.check_constraint "multiplier > 0 AND multiplier <= 5", name: "difficulty_settings_multiplier_check"
     t.check_constraint "reference_seconds > 0", name: "difficulty_settings_reference_seconds_check"
+  end
+
+  create_table "games", force: :cascade do |t|
+    t.integer "player_id", null: false
+    t.integer "cryptic_id", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.integer "attempts_count", default: 0, null: false
+    t.integer "hints_used", default: 0, null: false
+    t.integer "elapsed_seconds"
+    t.integer "points", default: 0, null: false
+    t.boolean "daily", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cryptic_id"], name: "index_games_on_cryptic_id"
+    t.index ["player_id", "cryptic_id"], name: "index_games_on_player_id_and_cryptic_id", unique: true
+    t.index ["player_id", "status"], name: "index_games_on_player_id_and_status"
+    t.index ["player_id"], name: "index_games_on_player_id"
+    t.check_constraint "attempts_count BETWEEN 0 AND 5", name: "games_attempts_count_check"
+    t.check_constraint "hints_used BETWEEN 0 AND 4", name: "games_hints_used_check"
+    t.check_constraint "status = 'pending' OR started_at IS NOT NULL", name: "games_started_at_check"
+    t.check_constraint "status IN ('pending', 'playing', 'solved', 'surrendered')", name: "games_status_check"
+    t.check_constraint "status NOT IN ('solved', 'surrendered') OR elapsed_seconds IS NOT NULL", name: "games_elapsed_seconds_check"
+    t.check_constraint "status NOT IN ('solved', 'surrendered') OR finished_at IS NOT NULL", name: "games_finished_at_check"
   end
 
   create_table "players", force: :cascade do |t|
@@ -123,6 +148,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_140001) do
     t.check_constraint "role IN ('admin', 'score_editor')", name: "users_role_check"
   end
 
+  add_foreign_key "games", "cryptics"
+  add_foreign_key "games", "players"
   add_foreign_key "sessions", "users"
   add_foreign_key "sync_logs", "users"
 end
