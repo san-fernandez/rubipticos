@@ -3,11 +3,9 @@
 require "test_helper"
 
 class Admin::TypeScoresControllerTest < ActionDispatch::IntegrationTest
+  # Los puntos de los 13 tipos los cargan los fixtures (test/fixtures/type_scores.yml).
   setup do
-    Cryptic::TYPES.each do |cryptic_type|
-      TypeScore.create!(cryptic_type: cryptic_type, points: TypeScore::DEFAULT_POINTS)
-    end
-    @anagrama = TypeScore.find_by!(cryptic_type: "anagrama")
+    @anagrama = type_scores(:anagrama)
   end
 
   test "sin login redirige al login" do
