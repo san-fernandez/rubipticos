@@ -19,6 +19,12 @@ es:
       sync_log:
         one: "Sincronización"
         other: "Sincronizaciones"
+      type_score:
+        one: "Puntos por tipo"
+        other: "Puntos por tipo"
+      difficulty_setting:
+        one: "Configuración de dificultad"
+        other: "Configuración de dificultades"
     attributes:
       user:
         email_address: "Email"
@@ -59,8 +65,18 @@ es:
         rejected_count: "Rechazados"
         rejections: "Rechazados"
         error_message: "Error"
+      type_score:
+        cryptic_type: "Tipo"
+        points: "Puntos"
+      difficulty_setting:
+        difficulty: "Dificultad"
+        multiplier: "Multiplicador"
+        reference_seconds: "Tiempo de referencia"
     errors:
       models:
+        user:
+          cannot_lose_admin_self: "No podés desactivarte ni quitarte el rol de administrador a vos mismo."
+          last_active_admin: "Tiene que quedar al menos un administrador activo."
         player:
           attributes:
             name:
@@ -72,3 +88,12 @@ es:
       role:
         admin: "Administrador"
         score_editor: "Editor de puntajes"
+  help:
+    sections:
+      what_is: "¿Qué es un críptico?"
+      parts: "Las partes de un enunciado"
+      attempts: "La partida: intentos y rendirse"
+      hints: "Pistas"
+      scoring: "Puntaje"
+      streaks: "Rachas"
+      daily: "Críptico del día"
