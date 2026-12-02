@@ -7,6 +7,8 @@ class ShareText
   def self.call(game:, url:)
     lines = [
       "Resolví #{cryptic_label(game)} en Rubípticos en #{format_time(game.elapsed_seconds)} #{hints_label(game.hints_used)}.",
+      # Es la racha actual del jugador, no la del momento en que resolvió. Como el
+      # botón se muestra justo después de resolver, en ese momento coinciden.
       "#{game.points} puntos · Racha: #{days_label(game.player.effective_streak)}",
       "¿Te animás? #{url}"
     ]
@@ -17,14 +19,18 @@ class ShareText
     if game.daily?
       "el Críptico del día"
     else
-      "un críptico #{Cryptic::DIFFICULTY_LABELS[game.cryptic.difficulty].downcase}"
+      "un críptico #{game.cryptic.difficulty_label.downcase}"
     end
   end
 
-  # 240 segundos → "4:00".
+  # Mismo formato que el cronómetro y la pantalla de la partida (GamesHelper#format_seconds):
+  # 240 segundos → "4:00"; desde la hora, 3847 segundos → "1:04:07".
   def self.format_time(seconds)
-    minutes, rest = seconds.divmod(60)
-    "#{minutes}:#{rest.to_s.rjust(2, "0")}"
+    hours, rest = seconds.divmod(3600)
+    minutes, secs = rest.divmod(60)
+    return format("%d:%02d", minutes, secs) if hours.zero?
+
+    format("%d:%02d:%02d", hours, minutes, secs)
   end
 
   def self.hints_label(hints_used)
