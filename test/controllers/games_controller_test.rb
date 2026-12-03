@@ -435,4 +435,23 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     get game_path(game)
     assert_select "a[href^='https://wa.me/']", count: 0
   end
+
+  test "el aviso de un intento fallido aparece una sola vez, dentro del frame de la partida" do
+    game = start_game
+
+    post guess_game_path(game), params: { answer: "casa" }
+    follow_redirect!
+
+    assert_select "turbo-frame##{dom_id(game)} .alert", text: /Te quedan 4 intentos/
+    assert_select ".alert", count: 1
+  end
+
+  test "Jugar otro sale del frame de la partida" do
+    game = start_game
+    game.surrender!
+
+    get game_path(game)
+
+    assert_select "turbo-frame##{dom_id(game)} a[href='#{new_game_path}'][data-turbo-frame='_top']", text: "Jugar otro"
+  end
 end

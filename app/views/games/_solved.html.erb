@@ -28,5 +28,5 @@
 
 <div class="d-grid gap-2 d-sm-flex justify-content-sm-end mt-3">
   <%= render "shared/share", game: game %>
-  <%= link_to "Jugar otro", new_game_path, class: "btn btn-primary" %>
+  <%= link_to "Jugar otro", new_game_path, class: "btn btn-primary", data: { turbo_frame: "_top" } %>
 </div>
