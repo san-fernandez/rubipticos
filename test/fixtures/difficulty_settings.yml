@@ -1,0 +1,17 @@
+# Configuración inicial del enunciado: multiplicadores 1, 2 y 3 y tiempos de
+# referencia de 60, 180 y 300 segundos. Es la misma que carga db/seeds.rb.
+
+facil:
+  difficulty: facil
+  multiplier: 1
+  reference_seconds: 60
+
+medio:
+  difficulty: medio
+  multiplier: 2
+  reference_seconds: 180
+
+avanzado:
+  difficulty: avanzado
+  multiplier: 3
+  reference_seconds: 300
