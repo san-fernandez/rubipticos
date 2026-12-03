@@ -15,10 +15,9 @@ class PlayerTotals
     points_by_player = Leaderboard.counted_games(games).group(:player_id).sum(:points)
     games_by_player = games.finished.group(:player_id).count
 
-    totals = {}
-    player_ids.each do |player_id|
-      totals[player_id] = { points: points_by_player.fetch(player_id, 0), games: games_by_player.fetch(player_id, 0) }
+    # index_with arma un Hash usando cada id como clave y lo que devuelve el bloque como valor.
+    player_ids.index_with do |player_id|
+      { points: points_by_player.fetch(player_id, 0), games: games_by_player.fetch(player_id, 0) }
     end
-    totals
   end
 end

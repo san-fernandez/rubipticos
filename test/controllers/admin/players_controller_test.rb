@@ -68,7 +68,8 @@ class Admin::PlayersControllerTest < ActionDispatch::IntegrationTest
 
     get admin_players_path, params: { q: "Pedrito" }
 
-    assert_select "#player_#{players(:pedrito).id} td", text: "144"
-    assert_select "#player_#{players(:pedrito).id} td", text: "1"
+    # td:nth-child(n) es la celda número n de la fila: 2 = Puntos, 5 = Partidas.
+    assert_select "#player_#{players(:pedrito).id} td:nth-child(2)", text: "144"
+    assert_select "#player_#{players(:pedrito).id} td:nth-child(5)", text: "1"
   end
 end
