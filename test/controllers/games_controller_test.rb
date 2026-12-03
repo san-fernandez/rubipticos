@@ -2,14 +2,12 @@
 
 require "test_helper"
 
-# Fixtures: camisa (medio, común), mate (fácil, reservado para el día),
-# gato_inactivo (fácil, inactivo). Pedrito no jugó ninguno.
+# Fixtures: camisa (medio, común), mate (fácil, del día), gato_inactivo (inactivo).
 class GamesControllerTest < ActionDispatch::IntegrationTest
   setup do
     @player = players(:pedrito)
   end
 
-  # Pedrito con CAMISA en juego y su cookie puesta.
   def start_game
     game = @player.games.create!(cryptic: cryptics(:camisa))
     game.start!
@@ -291,8 +289,8 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     get game_path(game)
 
     assert_match camisa.type_label, response.body
-    assert_select "mark.bg-warning-subtle", text: "una prenda"
-    assert_select "mark.bg-info-subtle", count: 0
+    assert_select "mark.text-bg-warning", text: "una prenda"
+    assert_select "mark.text-bg-info", count: 0
     assert_no_match camisa.help, response.body
   end
 
@@ -411,5 +409,135 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     get game_path(other_game)
 
     assert_response :not_found
+  end
+
+  test "acertar muestra los puntos y el botón de compartir" do
+    game = start_game
+
+    post guess_game_path(game), params: { answer: "camisa" }
+    follow_redirect!
+
+    # Medio (200), dentro del tiempo, sin pistas, primer día de racha (1,05).
+    assert_equal 210, game.reload.points
+    assert_match "210 puntos", response.body
+    assert_select "a[href^='https://wa.me/']", text: "Compartir por WhatsApp"
+  end
+
+  test "el botón de compartir no aparece en juego ni en la partida rendida" do
+    game = start_game
+
+    get game_path(game)
+    assert_select "a[href^='https://wa.me/']", count: 0
+
+    game.surrender!
+    get game_path(game)
+    assert_select "a[href^='https://wa.me/']", count: 0
+  end
+
+  test "pedir el del día crea una partida pendiente con el críptico que elige el servidor" do
+    sign_in_player(@player)
+
+    assert_difference -> { @player.games.count }, 1 do
+      post games_path, params: { daily: 1 }
+    end
+
+    game = @player.games.last
+    assert game.pending?
+    assert game.daily?
+    assert_equal DailyCryptic.for(Date.current), game.cryptic
+    assert_redirected_to game_path(game)
+  end
+
+  test "pedir el del día cuando ya lo jugó lleva a esa partida sin crear otra" do
+    game = @player.games.create!(cryptic: cryptics(:mate), daily: true)
+    game.start!
+    game.surrender!
+    sign_in_player(@player)
+
+    assert_no_difference -> { Game.count } do
+      post games_path, params: { daily: 1 }
+    end
+
+    assert_redirected_to game_path(game)
+  end
+
+  test "pedir el del día sin reservados vuelve a la página del día" do
+    cryptics(:mate).update!(daily_candidate: false)
+    sign_in_player(@player)
+
+    assert_no_difference -> { Game.count } do
+      post games_path, params: { daily: 1 }
+    end
+
+    assert_redirected_to daily_path
+  end
+
+  test "pedir el del día con otra partida abierta la retoma" do
+    game = @player.games.create!(cryptic: cryptics(:camisa))
+    sign_in_player(@player)
+
+    assert_no_difference -> { Game.count } do
+      post games_path, params: { daily: 1 }
+    end
+
+    assert_redirected_to game_path(game)
+  end
+
+  test "el del día empezado a las 23:59 y resuelto pasada la medianoche vale el doble" do
+    sign_in_player(@player)
+
+    travel_to Time.zone.local(2026, 12, 3, 23, 59, 0) do
+      post games_path, params: { daily: 1 }
+      game = @player.games.last
+      travel 30.seconds
+      post start_game_path(game)
+      travel 40.seconds
+      post guess_game_path(game), params: { answer: "mate" }
+
+      game.reload
+      assert_equal Date.new(2026, 12, 4), game.finished_at.to_date
+      assert game.daily?
+      # Fácil (100 × 1) × 2 del día, 40 s, sin pistas, primer día de racha (1,05).
+      assert_equal 210, game.points
+    end
+  end
+
+  test "la partida del día muestra que vale el doble" do
+    game = @player.games.create!(cryptic: cryptics(:mate), daily: true)
+    sign_in_player(@player)
+
+    get game_path(game)
+    assert_match "Críptico del día · vale el doble", response.body
+
+    game.start!
+    get game_path(game)
+    assert_match "Críptico del día · vale el doble", response.body
+  end
+
+  test "elegir dificultad tiene el link al Críptico del día" do
+    sign_in_player(@player)
+
+    get new_game_path
+
+    assert_select "a[href='#{daily_path}']"
+  end
+
+  test "el aviso de un intento fallido aparece una sola vez, dentro del frame de la partida" do
+    game = start_game
+
+    post guess_game_path(game), params: { answer: "casa" }
+    follow_redirect!
+
+    assert_select "turbo-frame##{dom_id(game)} .alert", text: /Te quedan 4 intentos/
+    assert_select ".alert", count: 1
+  end
+
+  test "Jugar otro sale del frame de la partida" do
+    game = start_game
+    game.surrender!
+
+    get game_path(game)
+
+    assert_select "turbo-frame##{dom_id(game)} a[href='#{new_game_path}'][data-turbo-frame='_top']", text: "Jugar otro"
   end
 end

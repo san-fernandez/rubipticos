@@ -1,18 +1,17 @@
 # frozen_string_literal: true
 
-# Lógica de presentación de la partida (las vistas solo imprimen).
 module GamesHelper
   HINT_LABELS = {
     type: "Tipo", definitions: "Definición",
     indicators_and_material: "Indicador y material", help: "Ayuda"
   }.freeze
 
-  # Clases de Bootstrap para cada parte resaltada del enunciado.
+  # text-bg-* y no bg-*-subtle: se leen bien también en tema oscuro.
   MARK_CLASSES = {
-    definition: "bg-warning-subtle", indicator: "bg-info-subtle", material: "bg-success-subtle"
+    definition: "text-bg-warning", indicator: "text-bg-info", material: "text-bg-success"
   }.freeze
 
-  # Mismo formato que el cronómetro: 247 => "4:07"; desde la hora, 3847 => "1:04:07".
+  # Mismo formato que el cronómetro.
   def format_seconds(seconds)
     hours, rest = seconds.divmod(3600)
     minutes, secs = rest.divmod(60)
@@ -23,17 +22,14 @@ module GamesHelper
 
   def hint_label(hint) = HINT_LABELS.fetch(hint)
 
-  # Una partida rendida terminó por el botón o por agotar los intentos.
   def surrendered_title(game)
     game.attempts_left.zero? ? "Se terminaron los intentos" : "Te rendiste"
   end
 
-  # "Pedir pista 2: definición (resta puntos)"
   def next_hint_button_label(game)
     "Pedir pista #{game.hints_used + 1}: #{hint_label(game.next_hint).downcase} (resta puntos)"
   end
 
-  # Lo que dice cada pista ya pagada en la lista de pistas.
   def hint_text(game, hint)
     cryptic = game.cryptic
     case hint
@@ -49,14 +45,11 @@ module GamesHelper
     end
   end
 
-  # El enunciado con las partes que ya reveló cada pista pagada.
   def highlighted_statement(game)
     highlight(game.cryptic.statement, statement_marks(game))
   end
 
-  # Marca fragmentos de un texto con <mark>, sin html_safe ni raw:
-  # el texto suelto lo escapa Rails y tag.mark escapa lo de adentro.
-  # marks: [[fragmento, clase_css], ...] en orden de prioridad.
+  # Sin html_safe: safe_join escapa el texto y tag.mark lo de adentro.
   def highlight(text, marks)
     pieces = []
     cursor = 0
@@ -71,7 +64,7 @@ module GamesHelper
 
   private
 
-  # Primero las definiciones (pista 2); después indicador y material (pista 3).
+  # Las definiciones primero: tienen prioridad si se superponen.
   def statement_marks(game)
     hints = game.unlocked_hints
     cryptic = game.cryptic
@@ -85,10 +78,7 @@ module GamesHelper
 
   def tagged(fragments, kind) = fragments.map { |fragment| [ fragment.to_s, MARK_CLASSES.fetch(kind) ] }
 
-  # Ubica cada fragmento en el texto ORIGINAL: primera aparición que no pise
-  # una ya marcada (en «Calcio y hierro para el desayuno porteño», la «y» del
-  # indicador es la de «Calcio y», no la de «desayuno»). Devuelve
-  # [[inicio, fin, clase], ...] ordenado por posición.
+  # Busca en el texto original sin pisar una marca ya puesta.
   def locate_marks(text, marks)
     marks.each_with_object([]) do |(fragment, css_class), ranges|
       start = free_position(text, fragment, ranges)

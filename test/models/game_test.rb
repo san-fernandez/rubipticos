@@ -225,4 +225,71 @@ class GameTest < ActiveSupport::TestCase
     assert @game.errors.of_kind?(:elapsed_seconds, :blank)
     assert_raises(ActiveRecord::StatementInvalid) { @game.save(validate: false) }
   end
+
+  # Medio (base 200), 240 s, 1 pista, racha 4 contando hoy: 200 × 0,75 × 0,8 × 1,2 = 144.
+  def solve_control_example
+    travel_to Time.zone.local(2026, 12, 3, 10, 0, 0) do
+      @game.player.update_columns(current_streak: 3, best_streak: 3, last_solved_on: Date.new(2026, 12, 2))
+      @game.start!
+      @game.hint!
+      travel 240.seconds
+      @game.guess!("camisa")
+    end
+    @game.reload
+  end
+
+  test "resolver calcula los puntos: el ejemplo del enunciado da 144" do
+    solve_control_example
+
+    assert @game.solved?
+    assert_equal 144, @game.points
+  end
+
+  test "resolver actualiza la racha del jugador" do
+    solve_control_example
+    player = @game.player.reload
+
+    assert_equal 4, player.current_streak
+    assert_equal Date.new(2026, 12, 3), player.last_solved_on
+  end
+
+  test "el Críptico del día vale el doble" do
+    @game.update!(daily: true)
+
+    solve_control_example
+
+    assert_equal 288, @game.points
+  end
+
+  test "la racha usa el día de Argentina aunque en UTC ya sea el siguiente" do
+    travel_to Time.zone.local(2026, 12, 3, 23, 30, 0) do
+      assert_equal Date.new(2026, 12, 4), Time.current.utc.to_date
+      @game.start!
+      @game.guess!("camisa")
+    end
+
+    assert_equal Date.new(2026, 12, 3), @game.player.reload.last_solved_on
+  end
+
+  test "si falla el puntaje no se guarda nada: ni la partida ni la racha" do
+    difficulty_settings(:medio).destroy!
+    @game.start!
+
+    assert_raises(ActiveRecord::RecordNotFound) { @game.guess!("camisa") }
+
+    @game.reload
+    assert @game.playing?
+    assert_equal 0, @game.attempts_count
+    assert_equal 0, @game.points
+    assert_nil @game.player.reload.last_solved_on
+  end
+
+  test "rendirse no suma racha ni puntos" do
+    @game.start!
+    @game.surrender!
+
+    assert_equal 0, @game.reload.points
+    assert_equal 0, @game.player.reload.current_streak
+    assert_nil @game.player.last_solved_on
+  end
 end

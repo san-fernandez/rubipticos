@@ -46,7 +46,8 @@
     </nav>
 
     <main class="container pb-5">
-      <%= render "shared/flash" %>
+      <%# La partida muestra el aviso dentro de su Turbo Frame. %>
+      <%= render "shared/flash" unless content_for?(:flash_in_frame) %>
       <%= yield %>
     </main>
 
