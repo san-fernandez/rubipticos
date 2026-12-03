@@ -25,10 +25,10 @@
     <thead>
       <tr>
         <th>Nombre</th>
-        <th class="text-end">Puntos</th>
+        <th class="text-end">Puntos en la tabla</th>
         <th class="text-end">Racha actual</th>
         <th class="text-end">Mejor racha</th>
-        <th class="text-end">Partidas</th>
+        <th class="text-end">Partidas terminadas</th>
         <th>Estado</th>
         <th></th>
       </tr>
@@ -37,11 +37,11 @@
       <% @players.each do |player| %>
         <tr id="<%= dom_id(player) %>">
           <td><%= player.name %></td>
-          <%# Puntos y partidas dependen de Game (P2) y del puntaje (P3): se completan cuando estén. %>
-          <td class="text-end">—</td>
-          <td class="text-end"><%= player.current_streak %></td>
+          <%# Puntos y partidas: PlayerTotals (P3). Racha actual: effective_streak, que da 0 si la racha ya se cortó. %>
+          <td class="text-end"><%= @totals[player.id][:points] %></td>
+          <td class="text-end"><%= player.effective_streak %></td>
           <td class="text-end"><%= player.best_streak %></td>
-          <td class="text-end">—</td>
+          <td class="text-end"><%= @totals[player.id][:games] %></td>
           <td>
             <span class="badge <%= player.blocked? ? "text-bg-danger" : "text-bg-success" %>">
               <%= player.blocked? ? "Bloqueado" : "Activo" %>
