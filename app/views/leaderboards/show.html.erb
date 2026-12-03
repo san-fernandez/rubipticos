@@ -1,0 +1,33 @@
+<% content_for :title, "Tabla de posiciones" %>
+
+<h1 class="h3 mb-3">Tabla de posiciones</h1>
+
+<ul class="nav nav-tabs mb-3">
+  <% Leaderboard::TABS.each do |tab| %>
+    <li class="nav-item">
+      <%= link_to leaderboard_tab_label(tab), leaderboard_path(tab: tab),
+                  class: "nav-link #{"active" if tab == @leaderboard.tab}",
+                  aria: { current: (tab == @leaderboard.tab ? "page" : nil) } %>
+    </li>
+  <% end %>
+</ul>
+
+<% if @leaderboard.points_tab? %>
+  <%# Filtro por dificultad: solo en las pestañas de puntos. %>
+  <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filtrar por dificultad">
+    <%= link_to "Todas", leaderboard_path(tab: @leaderboard.tab),
+                class: leaderboard_filter_class(@leaderboard.difficulty.nil?) %>
+    <% Cryptic::DIFFICULTIES.each do |difficulty| %>
+      <%= link_to Cryptic::DIFFICULTY_LABELS[difficulty], leaderboard_path(tab: @leaderboard.tab, difficulty: difficulty),
+                  class: leaderboard_filter_class(difficulty == @leaderboard.difficulty) %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @top_rows.empty? %>
+  <p class="text-body-secondary">Todavía no hay nadie en esta tabla. ¡Resolvé un críptico y sé el primero!</p>
+<% elsif @leaderboard.points_tab? %>
+  <%= render "points_table", rows: @top_rows, my_row: @my_row %>
+<% else %>
+  <%= render "streaks_table", rows: @top_rows, my_row: @my_row %>
+<% end %>

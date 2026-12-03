@@ -10,7 +10,7 @@ Por ejemplo, en «Pato rosado esconde un animal de las corridas (4)» la definic
 | --- | --- |
 | Persona 1 — _(nombre)_ ([@san-fernandez](https://github.com/san-fernandez)) | Catálogo y sincronización con la API |
 | Persona 2 — _(nombre)_ | Partida y Críptico del día |
-| Persona 3 — _(nombre)_ | Puntaje, rachas, tabla de posiciones, estadísticas y Compartir |
+| Persona 3 — Santiago Swanston ([@SantiagoSwanston](https://github.com/SantiagoSwanston)) | Puntaje, rachas, tabla de posiciones, estadísticas y Compartir |
 | Persona 4 — _(nombre)_ ([@ignagallardo](https://github.com/ignagallardo)) | Proyecto base, autenticación y permisos, backend de usuarios y jugadores, identidad del jugador, layouts, chatbot y README |
 
 ## Qué tiene
@@ -195,7 +195,16 @@ Si la versión de Node instalada es más vieja que la de `.node-version`, los te
 
 ### Puntaje, rachas y tabla de posiciones
 
-- _(A completar por Persona 3.)_
+- Las cuentas del puntaje se hacen con decimales exactos (`BigDecimal`) para evitar errores de redondeo; el resultado se redondea al entero más cercano, con un mínimo de 10 puntos.
+- Los tiempos de referencia (60, 180 y 300 segundos) se guardan en la base junto con los multiplicadores, pero no se editan desde el admin: el enunciado solo pide editar puntos por tipo y multiplicadores.
+- El editor de puntajes solo entra a las pantallas de puntos y multiplicadores: son los únicos controladores del admin que saltean el control de rol de administrador.
+- La racha actual que se muestra es la "racha efectiva": si el último día resuelto es anterior a ayer, se muestra 0 aunque el jugador todavía no haya vuelto a jugar.
+- Insignias por mejor racha: «En racha» (3 días), «Constante» (7), «Imparable» (14) y «Leyenda» (30).
+- Tabla de posiciones: «Esta semana» cuenta desde el lunes (hora de Argentina). El tiempo promedio y el porcentaje sin pistas se calculan sobre las partidas resueltas.
+- «Mejores rachas» ordena por racha activa y, en empate, por mejor racha. Reiniciar la tabla no reinicia las rachas, porque son del jugador.
+- Estadísticas por críptico: «veces jugado» cuenta las partidas terminadas (resueltas o rendidas); el tiempo promedio, solo las resueltas.
+- En el admin de jugadores, los puntos cuentan desde el último reinicio de la tabla, igual que el ranking; la cantidad de partidas incluye todas las terminadas.
+- El texto de «Compartir» nunca incluye la respuesta y muestra la racha actual del jugador.
 - Cada partida guarda sus puntos al resolverse: cambiar los puntajes o los multiplicadores desde el admin no recalcula las partidas anteriores.
 - Un día cuenta para la racha si se resolvió al menos un críptico; rendirse no suma. La racha se corta si el último día resuelto es anterior a ayer.
 

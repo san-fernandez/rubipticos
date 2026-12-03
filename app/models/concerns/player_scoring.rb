@@ -32,4 +32,20 @@ module PlayerScoring
 
     nil
   end
+
+  # La próxima insignia que puede ganar, como [días, nombre]; nil si ya tiene la más alta.
+  # reverse recorre de menor a mayor: la primera que todavía no alcanzó es la próxima.
+  def next_badge
+    STREAK_BADGES.reverse.each do |days, badge|
+      return [ days, badge ] if best_streak < days
+    end
+
+    nil
+  end
+
+  # Puntos para la tabla: suma de las partidas resueltas desde el último reinicio.
+  # La suma la hace la base (SUM), no Ruby.
+  def total_points
+    Leaderboard.counted_games(games).sum(:points)
+  end
 end

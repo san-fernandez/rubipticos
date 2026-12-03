@@ -41,4 +41,29 @@ class PlayerScoringTest < ActiveSupport::TestCase
     @player.best_streak = 45
     assert_equal "Leyenda", @player.streak_badge
   end
+
+  test "la próxima insignia es la primera que todavía no alcanzó" do
+    assert_equal [ 3, "En racha" ], @player.next_badge
+
+    @player.best_streak = 8
+    assert_equal [ 14, "Imparable" ], @player.next_badge
+
+    @player.best_streak = 30
+    assert_nil @player.next_badge
+  end
+
+  test "los puntos totales suman las partidas resueltas desde el último reinicio" do
+    now = Time.current
+    Game.create!(player: @player, cryptic: cryptics(:camisa), status: "solved", started_at: now - 3.hours,
+                 finished_at: now - 2.hours, elapsed_seconds: 3600, points: 100)
+    Game.create!(player: @player, cryptic: cryptics(:mate), status: "solved", started_at: now - 70,
+                 finished_at: now - 10, elapsed_seconds: 60, points: 40)
+    Game.create!(player: @player, cryptic: cryptics(:gato_inactivo), status: "surrendered", started_at: now - 70,
+                 finished_at: now - 10, elapsed_seconds: 60, points: 0)
+
+    assert_equal 140, @player.total_points
+
+    Setting.current.update!(leaderboard_reset_at: now - 1.hour)
+    assert_equal 40, @player.total_points
+  end
 end
