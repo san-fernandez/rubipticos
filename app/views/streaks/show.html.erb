@@ -22,7 +22,7 @@
   <div class="col">
     <div class="card h-100 text-center">
       <div class="card-body">
-        <div class="small text-body-secondary">Puntos</div>
+        <div class="small text-body-secondary">Puntos en la tabla</div>
         <div class="fs-3 fw-bold"><%= @player.total_points %></div>
       </div>
     </div>
@@ -40,11 +40,13 @@
 <p class="mb-1">
   Insignia: <strong><%= @player.streak_badge || "todavía ninguna" %></strong>
 </p>
-<% if next_badge_text(@player) %>
-  <p class="text-body-secondary"><%= next_badge_text(@player) %></p>
+<% badge_text = next_badge_text(@player) %>
+<% if badge_text %>
+  <p class="text-body-secondary"><%= badge_text %></p>
 <% end %>
 <p class="small text-body-secondary mb-4">
   La racha suma un día por cada día seguido en que resolvés al menos un críptico. Rendirse no cuenta.
+  Los puntos son los de la tabla de posiciones (desde su último reinicio); los crípticos resueltos son todos.
 </p>
 
 <h2 class="h5">Tus últimas partidas</h2>

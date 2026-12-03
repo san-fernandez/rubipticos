@@ -6,8 +6,12 @@ module StreaksHelper
     days == 1 ? "1 día" : "#{days} días"
   end
 
+  # Si no la resolvió, usa el mismo texto que la pantalla de la partida
+  # (GamesHelper#surrendered_title): "Te rendiste" o "Se terminaron los intentos".
   def game_result_label(game)
-    game.solved? ? "Resuelto" : "Rendido"
+    return "Resuelto" if game.solved?
+
+    surrendered_title(game)
   end
 
   # Cuántos días le faltan para la próxima insignia, o nil si ya tiene la más alta.

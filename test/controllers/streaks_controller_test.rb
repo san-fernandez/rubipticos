@@ -36,4 +36,16 @@ class StreaksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "tbody tr", 0
   end
+
+  test "distingue entre rendirse y quedarse sin intentos" do
+    player = players(:pedrito)
+    now = Time.current
+    Game.create!(player: player, cryptic: cryptics(:camisa), status: "surrendered", started_at: now - 60,
+                 finished_at: now, elapsed_seconds: 60, attempts_count: 5, points: 0)
+    sign_in_player(player)
+
+    get streak_path
+
+    assert_select "tbody", /Se terminaron los intentos/
+  end
 end
