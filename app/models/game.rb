@@ -110,11 +110,17 @@ class Game < ApplicationRecord
     raise NotPlayable, "La partida no está en juego." unless playing?
   end
 
-  # Acertó: la partida queda resuelta con el tiempo del servidor.
-  # Los puntos y la racha (StreakUpdater y ScoreCalculator de P3) se agregan en la parte 4.4.
+  # Racha, puntos y estado se guardan juntos: si falla el puntaje, no queda una racha sumada sin partida resuelta.
   def solve!
-    now = Time.current
-    update!(status: "solved", finished_at: now, elapsed_seconds: (now - started_at).round)
+    transaction do
+      now = Time.current
+      days = StreakUpdater.call(player:, date: now.to_date)
+      self.status = "solved"
+      self.finished_at = now
+      self.elapsed_seconds = (now - started_at).round
+      self.points = ScoreCalculator.call(game: self, streak_days: days)
+      save!
+    end
   end
 
   # Cierra la partida sin puntos (rendirse o agotar los intentos).

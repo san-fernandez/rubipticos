@@ -412,4 +412,27 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "acertar muestra los puntos y el botón de compartir" do
+    game = start_game
+
+    post guess_game_path(game), params: { answer: "camisa" }
+    follow_redirect!
+
+    # Medio (200), dentro del tiempo, sin pistas, primer día de racha (1,05).
+    assert_equal 210, game.reload.points
+    assert_match "210 puntos", response.body
+    assert_select "a[href^='https://wa.me/']", text: "Compartir por WhatsApp"
+  end
+
+  test "el botón de compartir no aparece en juego ni en la partida rendida" do
+    game = start_game
+
+    get game_path(game)
+    assert_select "a[href^='https://wa.me/']", count: 0
+
+    game.surrender!
+    get game_path(game)
+    assert_select "a[href^='https://wa.me/']", count: 0
+  end
 end
