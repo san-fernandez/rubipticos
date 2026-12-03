@@ -3,8 +3,8 @@
   <td><%= row.name %></td>
   <td class="text-end"><%= row.points %></td>
   <td class="text-end"><%= row.solved %></td>
-  <td class="text-end d-none d-md-table-cell"><%= format_seconds(row.avg_seconds) %></td>
-  <td class="text-end d-none d-md-table-cell"><%= row.no_hint_pct %> %</td>
+  <td class="text-end"><%= format_seconds(row.avg_seconds) %></td>
+  <td class="text-end"><%= row.no_hint_pct %> %</td>
   <td class="text-end"><%= row.streak %></td>
-  <td class="d-none d-sm-table-cell"><%= row.badge %></td>
+  <td><%= row.badge %></td>
 </tr>
