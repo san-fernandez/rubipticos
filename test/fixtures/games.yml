@@ -1,3 +1,1 @@
-# Sin partidas fijas a propósito: el test del sincronizador (P1) hace
-# Cryptic.delete_all, y una partida acá lo haría fallar por la clave foránea.
-# Cada test crea las partidas que necesita.
+# Vacío a propósito: el test del sincronizador hace Cryptic.delete_all y una partida lo rompería.

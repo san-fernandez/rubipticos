@@ -3,11 +3,9 @@
 
 <div class="row justify-content-center">
   <div class="col-12 col-md-10 col-lg-8">
-    <%# Los botones de adentro redirigen a esta misma página: Turbo reemplaza
-        solo este frame. El aviso va adentro porque el del layout quedaría afuera. %>
+    <%# El aviso va dentro del frame: el del layout quedaría afuera. %>
     <%= turbo_frame_tag @game do %>
       <%= render "shared/flash" %>
-      <%# Un parcial por estado: _pending, _playing, _solved, _surrendered. %>
       <%= render @game.status, game: @game %>
     <% end %>
   </div>

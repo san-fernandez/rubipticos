@@ -1,6 +1,9 @@
 <%# Antes de tocar Jugar: ni enunciado, ni enumeración, ni respuesta. %>
 <div class="card text-center">
   <div class="card-body py-4">
+    <% if game.daily? %>
+      <span class="badge text-bg-warning mb-2">Críptico del día · vale el doble</span>
+    <% end %>
     <p class="mb-1 text-body-secondary">Te tocó un críptico</p>
     <h1 class="h3 mb-3"><%= game.cryptic.difficulty_label %></h1>
 

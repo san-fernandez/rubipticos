@@ -1,0 +1,25 @@
+<% content_for :title, "Críptico del día" %>
+
+<div class="row justify-content-center">
+  <div class="col-12 col-md-10 col-lg-8">
+    <div class="card text-center border-warning">
+      <div class="card-body py-4">
+        <span class="badge text-bg-warning mb-3">Vale el doble</span>
+        <h1 class="h3 mb-2">Críptico del día</h1>
+
+        <% if @cryptic.nil? %>
+          <p class="mb-4">Hoy no hay Críptico del día. Mientras tanto, podés jugar uno común.</p>
+          <%= link_to "Elegir dificultad", new_game_path, class: "btn btn-primary btn-lg" %>
+        <% elsif @open_game %>
+          <p class="mb-4">Tenés una partida sin terminar. Terminala para jugar el del día.</p>
+          <%= link_to "Ir a mi partida", game_path(@open_game), class: "btn btn-primary btn-lg" %>
+        <% else %>
+          <p class="text-body-secondary mb-1">Es el mismo para todos y cambia cada día.</p>
+          <p class="mb-4">Dificultad: <strong><%= @cryptic.difficulty_label %></strong></p>
+          <%= button_to "Jugar el Críptico del día", games_path, params: { daily: 1 },
+                        class: "btn btn-warning btn-lg px-5" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

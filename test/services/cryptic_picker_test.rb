@@ -2,8 +2,7 @@
 
 require "test_helper"
 
-# Fixtures de cryptics.yml: camisa (medio, común), mate (fácil, reservado
-# para el día) y gato_inactivo (fácil, inactivo).
+# Fixtures: camisa (medio, común), mate (fácil, del día), gato_inactivo (inactivo).
 class CrypticPickerTest < ActiveSupport::TestCase
   setup do
     @player = players(:pedrito)
