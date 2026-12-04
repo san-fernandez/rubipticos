@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# date.jd sube de a uno por día: misma fecha, misma posición en la lista.
 class DailyCryptic
   def self.for(date)
     ids = Cryptic.active.daily_candidates.order(:source_id).pluck(:id)

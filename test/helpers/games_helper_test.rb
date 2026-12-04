@@ -3,7 +3,6 @@
 require "test_helper"
 
 class GamesHelperTest < ActionView::TestCase
-  # Partida sin guardar: para el resaltado solo importan el críptico y las pistas.
   def game_with(cryptic, hints_used:) = Game.new(cryptic:, hints_used:)
 
   test "format_seconds usa el mismo formato que el cronómetro" do

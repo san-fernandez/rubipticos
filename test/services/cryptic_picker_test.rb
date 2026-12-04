@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Fixtures: camisa (medio, común), mate (fácil, del día), gato_inactivo (inactivo).
 class CrypticPickerTest < ActiveSupport::TestCase
   setup do
     @player = players(:pedrito)
