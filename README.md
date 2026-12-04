@@ -9,7 +9,7 @@ Por ejemplo, en «Pato rosado esconde un animal de las corridas (4)» la definic
 | Integrante | Área |
 | --- | --- |
 | Persona 1 — _(nombre)_ ([@san-fernandez](https://github.com/san-fernandez)) | Catálogo y sincronización con la API |
-| Persona 2 — _(nombre)_ | Partida y Críptico del día |
+| Persona 2 — Javier Jurado ([@javijurado04](https://github.com/javijurado04)) | Partida y Críptico del día |
 | Persona 3 — Santiago Swanston ([@SantiagoSwanston](https://github.com/SantiagoSwanston)) | Puntaje, rachas, tabla de posiciones, estadísticas y Compartir |
 | Persona 4 — _(nombre)_ ([@ignagallardo](https://github.com/ignagallardo)) | Proyecto base, autenticación y permisos, backend de usuarios y jugadores, identidad del jugador, layouts, chatbot y README |
 
@@ -147,7 +147,7 @@ Si la versión de Node instalada es más vieja que la de `.node-version`, los te
 | `app/controllers/concerns/current_player.rb` | `current_player` y `require_player`, a partir de la cookie firmada |
 | `app/javascript/controllers` | Controladores Stimulus (solo comportamiento visual, como el tema) |
 | `config/chatbot.yml` | Los nodos del chatbot |
-| `db/seeds.rb` | Carga inicial: usuarios y configuración, puntajes y catálogo, en ese orden |
+| `db/seeds.rb` | Carga inicial: usuarios y configuración, puntajes y catálogo, en ese orden, y reserva para el Críptico del día |
 
 ## Decisiones de diseño
 
@@ -190,8 +190,25 @@ Si la versión de Node instalada es más vieja que la de `.node-version`, los te
 
 ### Partida
 
-- _(A completar por Persona 2: qué pasa al agotar los 5 intentos, cómo se elige el críptico al azar y el Críptico del día, y cómo se mide el tiempo.)_
+- **Elección al azar:** se sortea entre los crípticos activos de la dificultad elegida que el jugador nunca jugó, sin contar los reservados para el Críptico del día. Si no queda ninguno, se avisa y se ofrece elegir otra dificultad.
+- **Una sola partida abierta a la vez:** si el jugador tiene una sin terminar, «Jugar» lo lleva a esa. Así, si cierra la pestaña y vuelve, retoma la misma partida.
+- **Tiempo:** el reloj arranca cuando el jugador toca «Jugar» y se para al acertar o rendirse. Las dos horas las toma el servidor y el tiempo oficial es la diferencia. Si cierra la pestaña, el tiempo sigue corriendo.
+- **Intentos:** el intento correcto también cuenta: si el jugador acierta a la primera, figura «Intentos: 1». Al quinto intento fallido la partida termina como rendida, con 0 puntos, y se muestran la respuesta y la explicación. Una respuesta vacía, o que queda vacía al normalizarla (por ejemplo «¿?»), no gasta un intento.
+- **Rendirse** da 0 puntos y no suma a la racha.
+- **Pistas:** se piden en el orden del enunciado y se guardan en la partida, así siguen visibles al recargar. En una doble definición la pista 3 se cobra igual y avisa que no hay indicador ni material.
+- **Resaltado:** cada parte se marca en el lugar donde aparece en el enunciado, sin pisar otra ya marcada. Por ejemplo, si el indicador es «y», se marca la «y» que corresponde y no otra del enunciado.
+- Un críptico se juega una sola vez por jugador: lo valida el modelo y lo asegura un índice único en la base. Un jugador solo puede ver sus propias partidas: la de otro, aunque escriba la URL, da «no encontrado».
+- La zona de juego está en un Turbo Frame: responder, pedir una pista o rendirse actualiza solo esa parte de la página, con el aviso adentro.
 - La respuesta correcta nunca viaja al navegador antes de resolver o rendirse. El tiempo y los puntos se calculan en el servidor; el cronómetro en pantalla es solo visual.
+
+### Críptico del día
+
+- Se elige entre los crípticos reservados por el admin (ver «Catálogo y sincronización»), ordenados por id. La posición sale del número del día (`date.jd`) módulo la cantidad de reservados: el mismo día da el mismo críptico para todos, sin guardar nada.
+- Vale el doble y, como cualquier críptico, se juega una sola vez por jugador.
+- **Si se empieza antes de medianoche y se termina después,** cuenta como el del día en que se empezó y vale el doble igual. La racha cuenta el día en que se resolvió, como cualquier partida.
+- Entrar a `/daily` no crea nada: muestra el críptico del día y la partida se crea recién al tocar «Jugar el Críptico del día».
+- `db:seed` reserva 7 crípticos (2 fáciles, 3 medios y 2 avanzados) si no hay ninguno reservado. Si el admin ya eligió, no los toca.
+- **Limitaciones:** si el admin cambia los reservados durante el día, el del día puede cambiar; quien ya lo empezó conserva su partida. Con N reservados, la lista se repite cada N días, y quien ya jugó ese críptico ve su resultado.
 
 ### Puntaje, rachas y tabla de posiciones
 

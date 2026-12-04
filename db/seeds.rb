@@ -42,3 +42,10 @@ end
 log = CrypticSynchronizer.call(user: admin, url: Setting.current.source_url)
 puts "Catálogo: #{log.summary}"
 abort("No se pudo cargar el catálogo de crípticos.") if log.failed?
+
+unless Cryptic.active.daily_candidates.exists?
+  { "facil" => 2, "medio" => 3, "avanzado" => 2 }.each do |difficulty, count|
+    Cryptic.active.where(difficulty:).order(:source_id).limit(count).update_all(daily_candidate: true)
+  end
+end
+puts "Reservados para el Críptico del día: #{Cryptic.active.daily_candidates.count}"

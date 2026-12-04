@@ -6,12 +6,10 @@ module GamesHelper
     indicators_and_material: "Indicador y material", help: "Ayuda"
   }.freeze
 
-  # text-bg-* y no bg-*-subtle: se leen bien también en tema oscuro.
   MARK_CLASSES = {
     definition: "text-bg-warning", indicator: "text-bg-info", material: "text-bg-success"
   }.freeze
 
-  # Mismo formato que el cronómetro.
   def format_seconds(seconds)
     hours, rest = seconds.divmod(3600)
     minutes, secs = rest.divmod(60)
@@ -49,7 +47,6 @@ module GamesHelper
     highlight(game.cryptic.statement, statement_marks(game))
   end
 
-  # Sin html_safe: safe_join escapa el texto y tag.mark lo de adentro.
   def highlight(text, marks)
     pieces = []
     cursor = 0
@@ -64,7 +61,6 @@ module GamesHelper
 
   private
 
-  # Las definiciones primero: tienen prioridad si se superponen.
   def statement_marks(game)
     hints = game.unlocked_hints
     cryptic = game.cryptic
@@ -78,7 +74,6 @@ module GamesHelper
 
   def tagged(fragments, kind) = fragments.map { |fragment| [ fragment.to_s, MARK_CLASSES.fetch(kind) ] }
 
-  # Busca en el texto original sin pisar una marca ya puesta.
   def locate_marks(text, marks)
     marks.each_with_object([]) do |(fragment, css_class), ranges|
       start = free_position(text, fragment, ranges)

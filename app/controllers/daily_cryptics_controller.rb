@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# Solo muestra: la partida la crea GamesController#create (un GET no crea datos).
 class DailyCrypticsController < PublicController
   before_action :require_player
 

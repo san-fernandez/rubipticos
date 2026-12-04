@@ -3,7 +3,6 @@
 require "test_helper"
 
 class GameTest < ActiveSupport::TestCase
-  # Pedrito eligió "medio" y le tocó CAMISA, pero todavía no tocó Jugar.
   setup do
     @game = Game.create!(player: players(:pedrito), cryptic: cryptics(:camisa))
   end
@@ -110,7 +109,7 @@ class GameTest < ActiveSupport::TestCase
 
   test "guess! distingue la Ñ de la N" do
     @game.start!
-    @game.cryptic.answer = "AÑO" # solo en memoria, no se guarda
+    @game.cryptic.answer = "AÑO"
 
     assert_equal :wrong, @game.guess!("ano")
     assert_equal :solved, @game.guess!("año")
@@ -226,7 +225,6 @@ class GameTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::StatementInvalid) { @game.save(validate: false) }
   end
 
-  # Medio (base 200), 240 s, 1 pista, racha 4 contando hoy: 200 × 0,75 × 0,8 × 1,2 = 144.
   def solve_control_example
     travel_to Time.zone.local(2026, 12, 3, 10, 0, 0) do
       @game.player.update_columns(current_streak: 3, best_streak: 3, last_solved_on: Date.new(2026, 12, 2))

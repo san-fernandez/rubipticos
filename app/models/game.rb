@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
-# El tiempo se toma en el servidor: el navegador nunca manda tiempos.
 class Game < ApplicationRecord
   MAX_ATTEMPTS = 5
-  # Se piden siempre en este orden.
   HINTS = %i[type definitions indicators_and_material help].freeze
   MAX_HINTS = HINTS.size
 
@@ -12,11 +10,9 @@ class Game < ApplicationRecord
   belongs_to :player
   belongs_to :cryptic
 
-  # validate: true: un estado desconocido da error de validación, no ArgumentError.
   enum :status, { pending: "pending", playing: "playing", solved: "solved", surrendered: "surrendered" },
        validate: true
 
-  # También hay un índice único en la base.
   validates :cryptic_id, uniqueness: { scope: :player_id }
   validates :attempts_count, numericality: { only_integer: true, in: 0..MAX_ATTEMPTS }
   validates :hints_used, numericality: { only_integer: true, in: 0..MAX_HINTS }
@@ -37,7 +33,6 @@ class Game < ApplicationRecord
 
   def next_hint = HINTS[hints_used]
 
-  # Tocar Jugar dos veces no reinicia el reloj.
   def start!
     return if playing?
     raise NotPlayable, "La partida ya terminó." unless pending?
@@ -45,13 +40,11 @@ class Game < ApplicationRecord
     update!(status: "playing", started_at: Time.current)
   end
 
-  # Devuelve :empty (no consume intento), :solved, :wrong u :out_of_attempts.
   def guess!(text)
     ensure_playing!
     guess = TextNormalizer.call(text)
     return :empty if guess.empty?
 
-    # Se guarda junto con el resultado, en una sola escritura.
     self.attempts_count += 1
 
     if guess == cryptic.normalized_answer
@@ -84,7 +77,6 @@ class Game < ApplicationRecord
     raise NotPlayable, "La partida no está en juego." unless playing?
   end
 
-  # Racha, puntos y estado se guardan juntos: si falla el puntaje, no queda una racha sumada sin partida resuelta.
   def solve!
     transaction do
       now = Time.current

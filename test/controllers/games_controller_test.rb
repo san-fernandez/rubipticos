@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Fixtures: camisa (medio, común), mate (fácil, del día), gato_inactivo (inactivo).
 class GamesControllerTest < ActionDispatch::IntegrationTest
   setup do
     @player = players(:pedrito)
@@ -417,7 +416,6 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     post guess_game_path(game), params: { answer: "camisa" }
     follow_redirect!
 
-    # Medio (200), dentro del tiempo, sin pistas, primer día de racha (1,05).
     assert_equal 210, game.reload.points
     assert_match "210 puntos", response.body
     assert_select "a[href^='https://wa.me/']", text: "Compartir por WhatsApp"
@@ -497,7 +495,6 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
       game.reload
       assert_equal Date.new(2026, 12, 4), game.finished_at.to_date
       assert game.daily?
-      # Fácil (100 × 1) × 2 del día, 40 s, sin pistas, primer día de racha (1,05).
       assert_equal 210, game.points
     end
   end

@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Fixtures: mate (reservado para el día), camisa (común) y gato_inactivo.
 class DailyCrypticTest < ActiveSupport::TestCase
   setup do
     @date = Date.new(2026, 12, 3)

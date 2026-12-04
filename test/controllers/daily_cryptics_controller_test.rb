@@ -2,7 +2,6 @@
 
 require "test_helper"
 
-# Fixtures: mate es el único reservado para el día; camisa es común.
 class DailyCrypticsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @player = players(:pedrito)

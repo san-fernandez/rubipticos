@@ -22,7 +22,6 @@ class GamesController < PublicController
 
   def show; end
 
-  # Post/Redirect/Get: recargar la página no reenvía el formulario.
   def start
     @game.start!
     redirect_to game_path(@game)
@@ -45,7 +44,6 @@ class GamesController < PublicController
 
   private
 
-  # El críptico lo elige el servidor; si ya lo jugó (otra pestaña), muestra esa partida.
   def create_daily
     cryptic = DailyCryptic.for(Date.current)
     return redirect_to daily_path unless cryptic
@@ -60,7 +58,6 @@ class GamesController < PublicController
     answer.is_a?(String) ? answer : ""
   end
 
-  # Acertar o agotar los intentos no lleva aviso: lo muestra la partida.
   def guess_alert(result)
     case result
     when :empty then "Escribí una respuesta."
@@ -68,13 +65,11 @@ class GamesController < PublicController
     end
   end
 
-  # Una sola partida abierta a la vez; en create, por si llega de otra pestaña.
   def redirect_to_open_game
     open_game = current_player.games.open.first
     redirect_to game_path(open_game) if open_game
   end
 
-  # Solo partidas del jugador actual: la de otro por URL da 404.
   def set_game
     @game = current_player.games.includes(:cryptic).find(params[:id])
   end
