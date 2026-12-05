@@ -8,7 +8,7 @@ Por ejemplo, en «Pato rosado esconde un animal de las corridas (4)» la definic
 
 | Integrante | Área |
 | --- | --- |
-| Persona 1 — _(nombre)_ ([@san-fernandez](https://github.com/san-fernandez)) | Catálogo y sincronización con la API |
+| Persona 1 — Santiago Fernández ([@san-fernandez](https://github.com/san-fernandez)) | Catálogo y sincronización con la API |
 | Persona 2 — Javier Jurado ([@javijurado04](https://github.com/javijurado04)) | Partida y Críptico del día |
 | Persona 3 — Santiago Swanston ([@SantiagoSwanston](https://github.com/SantiagoSwanston)) | Puntaje, rachas, tabla de posiciones, estadísticas y Compartir |
 | Persona 4 — _(nombre)_ ([@ignagallardo](https://github.com/ignagallardo)) | Proyecto base, autenticación y permisos, backend de usuarios y jugadores, identidad del jugador, layouts, chatbot y README |
@@ -93,6 +93,30 @@ Recomendamos **WSL2** con Ubuntu: Rails, SQLite y `bin/dev` funcionan igual que 
 
 La aplicación se abre desde el navegador de Windows en http://localhost:3000.
 
+**Alternativa: Windows nativo**, con PowerShell:
+
+1. Instalar Ruby 3.3 con [RubyInstaller](https://rubyinstaller.org) (versión **with Devkit**) y, al terminar, dejar que corra `ridk install`.
+2. Instalar [Node.js](https://nodejs.org) 22 y después Yarn: `npm install --global yarn`.
+3. Instalar las dependencias y preparar la base:
+
+   ```powershell
+   bundle install
+   yarn install
+   ruby bin/rails db:setup
+   ```
+
+4. `bin/dev` es un script de shell y no corre en PowerShell. En su lugar, abrir dos terminales:
+
+   ```powershell
+   # Terminal 1: compila el CSS de Bootstrap cada vez que cambia
+   yarn watch:css
+
+   # Terminal 2: el servidor de Rails
+   ruby bin/rails server
+   ```
+
+Los comandos de `bin/` se ejecutan anteponiendo `ruby` (por ejemplo, `ruby bin/rails test`). El `Gemfile.lock` incluye la plataforma de Windows (`x64-mingw-ucrt`), así que las gemas nativas como `sqlite3` se instalan precompiladas.
+
 ## Usuarios de prueba
 
 Los crea `db/seeds.rb`. No hay registro público de usuarios del backend.
@@ -164,15 +188,18 @@ Si la versión de Node instalada es más vieja que la de `.node-version`, los te
 - Los roles se validan en el modelo (`enum`) y en la base (restricción `CHECK`).
 - Los usuarios del backend no se borran ni tienen página de detalle (`resources :users, except: %i[show destroy]`): se desactivan desde la edición. Al desactivar a un usuario se cierran sus sesiones abiertas y ya no puede volver a entrar.
 - No se puede desactivar ni pasar a editor al último admin activo, ni a uno mismo, para que el sistema nunca quede sin nadie que lo administre.
+- Las contraseñas tienen al menos 8 caracteres. Si a un usuario le cambian la contraseña, se cierran sus otras sesiones abiertas. Al iniciar sesión se renueva la sesión de Rails (`reset_session`), para evitar la fijación de sesión.
+- **Política de seguridad de contenido (CSP):** el navegador solo ejecuta los scripts propios y los inline que llevan el nonce de cada pedido (el importmap y el script del tema). Es una segunda barrera contra XSS, además del escape de las vistas.
+- Los parámetros con forma inesperada (una página enorme, una búsqueda como array, un login vacío) se tratan como datos inválidos y no dan error 500.
 - **Recuperar contraseña:** se conservó el flujo que genera Rails («¿Olvidaste tu contraseña?»), pero no hay un servidor de mails configurado: en desarrollo el mail no se envía y queda en `log/development.log`. En la práctica, un admin le asigna una contraseña nueva a otro usuario desde la edición de usuarios.
 - **Reiniciar la tabla de posiciones** no borra partidas: guarda la fecha en `Setting#leaderboard_reset_at` y la tabla solo cuenta las partidas resueltas después. Así no se pierden la historia de los jugadores, sus rachas ni las estadísticas de cada críptico.
 
 ### Jugadores
 
 - El jugador no tiene cuenta: el navegador solo guarda su token, en una cookie firmada, permanente y `httponly`. Si alguien la edita, la firma no coincide y se descarta. Si se borran las cookies, se empieza de cero.
-- El nombre tiene de 3 a 20 caracteres y es único sin distinguir mayúsculas, en el modelo y en la base (índice único sobre `lower(name)`). Si está ocupado, se sugiere una variante libre. Cambiar el nombre conserva las partidas, la racha y los puntos.
+- El nombre tiene de 3 a 20 caracteres y es único sin distinguir mayúsculas, en el modelo y en la base. La comparación usa la columna `name_key` (el nombre en minúscula calculado en Ruby) con índice único: el `lower()` de SQLite solo entiende letras ASCII y dejaba pasar «Ñandú» y «ñandú» como nombres distintos. Al guardar se sacan los caracteres invisibles y los espacios Unicode de los bordes, para que no se puedan clonar nombres ni esquivar los términos bloqueados. Si el nombre está ocupado, se sugiere una variante libre que tampoco esté bloqueada. Cambiar el nombre conserva las partidas, la racha y los puntos.
 - «Empezar como otro jugador» borra la cookie, no el registro: el jugador anterior sigue en la base y en la tabla de posiciones.
-- **Términos bloqueados por «contiene»:** un nombre se rechaza si contiene un término bloqueado, sin distinguir mayúsculas. Bloquear `tonto` también rechaza `ElTonto99`. Elegimos «contiene» en lugar de «es igual» porque con la igualdad alcanza con agregar un número o una letra para esquivar el bloqueo.
+- **Términos bloqueados por «contiene»:** un nombre se rechaza si contiene un término bloqueado, sin distinguir mayúsculas. Bloquear `tonto` también rechaza `ElTonto99`. Un término tiene al menos 3 letras, porque uno más corto bloquearía casi cualquier nombre. Elegimos «contiene» en lugar de «es igual» porque con la igualdad alcanza con agregar un número o una letra para esquivar el bloqueo.
 - **Jugador bloqueado:** no aparece en la tabla de posiciones y, para seguir jugando, tiene que cambiar el nombre. Se desbloquea solo si elige un nombre distinto (sin contar mayúsculas ni espacios en los bordes) que pase las validaciones, incluidos los términos bloqueados. Sus partidas, racha y puntos se conservan. Desde el admin se puede bloquear al jugador y agregar su nombre a los términos bloqueados en un solo paso.
 
 ### Chatbot «Cómo se juega»
@@ -187,11 +214,13 @@ Si la versión de Node instalada es más vieja que la de `.node-version`, los te
 ### Tema oscuro
 
 - Es una preferencia visual, así que se guarda en `localStorage` con un controlador Stimulus (`theme_controller.js`) y el atributo `data-bs-theme` de Bootstrap. Si no hay preferencia guardada, se usa la del sistema. Es lo único que guarda el navegador además del token del jugador.
+- Un script mínimo en el `<head>` aplica el tema guardado antes de pintar la página, así no hay un destello en claro al cargar con el tema oscuro.
 
 ### Partida
 
 - **Elección al azar:** se sortea entre los crípticos activos de la dificultad elegida que el jugador nunca jugó, sin contar los reservados para el Críptico del día. Si no queda ninguno, se avisa y se ofrece elegir otra dificultad.
-- **Una sola partida abierta a la vez:** si el jugador tiene una sin terminar, «Jugar» lo lleva a esa. Así, si cierra la pestaña y vuelve, retoma la misma partida.
+- **Una sola partida abierta a la vez:** si el jugador tiene una sin terminar, «Jugar» lo lleva a esa. Así, si cierra la pestaña y vuelve, retoma la misma partida. Lo valida el modelo y lo asegura un índice único parcial en la base, así un doble click en «Jugar» no crea dos partidas.
+- **Doble envío:** responder, pedir una pista, rendirse y empezar bloquean la fila de la partida (`with_lock`) y la vuelven a leer de la base. Dos pedidos simultáneos no pierden intentos ni pistas, ni rinden una partida que el otro pedido acaba de resolver.
 - **Tiempo:** el reloj arranca cuando el jugador toca «Jugar» y se para al acertar o rendirse. Las dos horas las toma el servidor y el tiempo oficial es la diferencia. Si cierra la pestaña, el tiempo sigue corriendo.
 - **Intentos:** el intento correcto también cuenta: si el jugador acierta a la primera, figura «Intentos: 1». Al quinto intento fallido la partida termina como rendida, con 0 puntos, y se muestran la respuesta y la explicación. Una respuesta vacía, o que queda vacía al normalizarla (por ejemplo «¿?»), no gasta un intento.
 - **Rendirse** da 0 puntos y no suma a la racha.
@@ -203,12 +232,14 @@ Si la versión de Node instalada es más vieja que la de `.node-version`, los te
 
 ### Críptico del día
 
-- Se elige entre los crípticos reservados por el admin (ver «Catálogo y sincronización»), ordenados por id. La posición sale del número del día (`date.jd`) módulo la cantidad de reservados: el mismo día da el mismo críptico para todos, sin guardar nada.
+- Se elige entre los crípticos reservados por el admin (ver «Catálogo y sincronización»). La primera vez que alguien pide el del día, se elige y se guarda en la tabla `daily_picks` (una fila por fecha, con índice único): desde ahí es el mismo para todos durante todo el día, aunque el admin reserve o libere otros.
+- **Cómo se elige:** primero entre los reservados que nunca fueron del día, ordenados por id; la posición sale del número del día (`date.jd`) módulo la cantidad. Así no se repite un críptico hasta haber usado todos. Cuando se usaron todos, vuelve el que hace más tiempo que no sale (conviene que el admin reserve más).
 - Vale el doble y, como cualquier críptico, se juega una sola vez por jugador.
 - **Si se empieza antes de medianoche y se termina después,** cuenta como el del día en que se empezó y vale el doble igual. La racha cuenta el día en que se resolvió, como cualquier partida.
-- Entrar a `/daily` no crea nada: muestra el críptico del día y la partida se crea recién al tocar «Jugar el Críptico del día».
+- Entrar a `/daily` no crea partidas: muestra el críptico del día, y la partida se crea recién al tocar «Jugar el Críptico del día». Ese botón ya es el «Jugar»: la partida arranca en juego, así nunca queda una del día pendiente que alguien juegue (por el doble) otro día.
+- Si el jugador ya jugó ese críptico como uno común antes de que el admin lo reservara, se le avisa que hoy no tiene uno para jugar.
 - `db:seed` reserva 7 crípticos (2 fáciles, 3 medios y 2 avanzados) si no hay ninguno reservado. Si el admin ya eligió, no los toca.
-- **Limitaciones:** si el admin cambia los reservados durante el día, el del día puede cambiar; quien ya lo empezó conserva su partida. Con N reservados, la lista se repite cada N días, y quien ya jugó ese críptico ve su resultado.
+- **Limitación:** cuando ya salieron todos los reservados, empiezan a repetirse, y quien ya jugó ese críptico ve su resultado.
 
 ### Puntaje, rachas y tabla de posiciones
 
@@ -219,7 +250,7 @@ Si la versión de Node instalada es más vieja que la de `.node-version`, los te
 - Insignias por mejor racha: «En racha» (3 días), «Constante» (7), «Imparable» (14) y «Leyenda» (30).
 - Tabla de posiciones: «Esta semana» cuenta desde el lunes (hora de Argentina). El tiempo promedio y el porcentaje sin pistas se calculan sobre las partidas resueltas.
 - «Mejores rachas» ordena por racha activa y, en empate, por mejor racha. Reiniciar la tabla no reinicia las rachas, porque son del jugador.
-- Estadísticas por críptico: «veces jugado» cuenta las partidas terminadas (resueltas o rendidas); el tiempo promedio, solo las resueltas.
+- Estadísticas por críptico (listado y detalle en `/admin/cryptics`): «veces jugado» cuenta las partidas terminadas (resueltas o rendidas); el tiempo promedio, solo las resueltas. Las de toda una página se calculan en una sola consulta agrupada.
 - En el admin de jugadores, los puntos cuentan desde el último reinicio de la tabla, igual que el ranking; la cantidad de partidas incluye todas las terminadas.
 - El texto de «Compartir» nunca incluye la respuesta y muestra la racha actual del jugador.
 - Cada partida guarda sus puntos al resolverse: cambiar los puntajes o los multiplicadores desde el admin no recalcula las partidas anteriores.
@@ -228,14 +259,16 @@ Si la versión de Node instalada es más vieja que la de `.node-version`, los te
 ### Catálogo y sincronización
 
 - La sincronización es un servicio (`CrypticSynchronizer`), no lógica del controlador. La usan el admin y el seed.
-- Si falla la red, la fuente responde con error o el JSON no sirve, no se toca la base y se registra la sincronización como fallida con el motivo.
+- Si falla la red, la fuente responde con error o el JSON no sirve, no se toca la base y se registra la sincronización como fallida con el motivo, en castellano.
+- **Timeout de 10 segundos en total:** además de los timeouts de conexión y lectura, todo el pedido está envuelto en `Timeout.timeout(10)`, y se desactiva el reintento automático de `Net::HTTP` (que duplicaba la espera). Se siguen hasta 2 redirecciones http/https: GitHub Pages redirige `http://` a `https://`.
+- Un catálogo sin crípticos se rechaza como fallido: si no, desactivaría todo el juego.
 - Es idempotente: si la versión del catálogo es la misma que la de la última sincronización exitosa, informa «Sin cambios». Cada críptico se busca por su id de la fuente, que es único en la base, así que nunca se duplica.
-- Un críptico inválido se saltea y se informa con su id y el motivo; los demás se procesan igual. Si un id aparece dos veces en la fuente, se rechaza la segunda aparición.
+- Un críptico inválido se saltea y se informa con su id y el motivo; los demás se procesan igual. Si un id aparece dos veces en la fuente, se rechaza la segunda aparición. Los ids y la versión se comparan como texto (`5` y `"5"` son el mismo id).
 - Si un críptico que ya estaba en la base viene inválido, conserva su versión anterior y sigue activo, porque vino en la fuente.
-- Los crípticos que ya no vienen en la fuente se desactivan, nunca se borran (pueden tener partidas). Los que vienen en la fuente quedan activos: si uno había desaparecido y vuelve, se reactiva. Por eso, si el admin desactiva a mano un críptico que sigue en la fuente, la próxima sincronización con una versión nueva lo vuelve a activar.
+- Los crípticos que ya no vienen en la fuente se desactivan, nunca se borran (pueden tener partidas), y se marcan con `missing_from_source`. Si vuelven a aparecer, se reactivan. En cambio, los que el admin desactivó a mano **siguen inactivos** aunque vengan en la fuente: la marca distingue un caso del otro.
 - El Críptico del día sigue la recomendación de la cátedra: el admin reserva crípticos con la marca local `daily_candidate` (botón «Reservar para el día» en `/admin/cryptics`). Esa marca no viene en el JSON de la API y el sincronizador solo escribe los campos de la API, así que nunca la pisa. Los reservados no salen en las partidas comunes (`Cryptic.regular`) y el del día se elige entre ellos (`Cryptic.daily_candidates`), así nadie lo juega antes de tiempo.
 - El origen de cada críptico es el host de la URL desde la que se sincronizó (por ejemplo `ecorrons.github.io` o `localhost:8000`). Sirve para distinguir el catálogo de la cátedra de un fork o de un servidor local. Si el mismo id llega después desde otra URL, se actualiza el mismo críptico y su origen pasa a ser el nuevo.
 - Para no sincronizar dos veces lo mismo, se compara la versión **y** la URL con las de la última sincronización exitosa (`Setting#last_synced_version` y `Setting#last_synced_url`). Si cambia cualquiera de las dos (por ejemplo, el admin apunta a un fork con la misma versión), se vuelve a sincronizar.
-- Un críptico que el admin desactivó a mano y sigue viniendo en la fuente se reactiva en la próxima sincronización con cambios: la fuente manda.
-- Validaciones de un críptico, en el modelo y en la base: campos obligatorios, tipo y dificultad dentro de los valores definidos, enumeración igual al largo de la respuesta (sin contar tildes ni espacios) y cada definición, indicador y material escrito tal cual en el enunciado. Además, según el tipo: la doble definición tiene 2 definiciones; en la oculta, la respuesta está dentro del material; en el anagrama, el material tiene las mismas letras; en iniciales y finales, las primeras o últimas letras de las palabras del material forman la respuesta, sin contar palabras de unión como «y».
-- Las respuestas se comparan normalizadas con `TextNormalizer`: sin tildes, mayúsculas, espacios ni signos. La Ñ se distingue de la N.
+- «Actualizados» cuenta solo los crípticos cuyo contenido cambió: si solo cambia el origen (por ejemplo, la misma copia servida desde otro host) no cuenta.
+- Validaciones de un críptico, en el modelo y en la base: campos obligatorios, tipo y dificultad dentro de los valores definidos, enumeración igual al largo de la respuesta (sin contar tildes ni espacios) y cada definición, indicador y material escrito tal cual en el enunciado. Definiciones, indicadores y material tienen que ser listas de textos no vacíos (un `null` en el JSON se rechaza con su motivo). Además, según el tipo: la doble definición tiene 2 definiciones y ningún indicador; en la oculta, la respuesta está dentro del material; en el anagrama, el material tiene las mismas letras; en iniciales y finales, las primeras o últimas letras de las palabras del material forman la respuesta, con o sin las palabras de unión como «y» (en «y otros» la «y» aporta la Y de YO).
+- Las respuestas se comparan normalizadas con `TextNormalizer`: sin tildes, mayúsculas, espacios ni signos. La Ñ se distingue de la N. Antes se pasa a NFC, así una ñ escrita como «n + tilde combinable» (la generan algunos teclados y el copiar y pegar) sigue siendo Ñ.
