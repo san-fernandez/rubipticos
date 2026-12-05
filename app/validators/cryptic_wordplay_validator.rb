@@ -11,8 +11,10 @@ class CrypticWordplayValidator < ActiveModel::Validator
     "finales" => :check_finals
   }.freeze
 
-  # Palabras de unión que no aportan letras en iniciales y finales.
+  # Palabras de unión que pueden no aportar letras en iniciales y finales.
   # Ejemplo: en «álbum, casa y amor» las finales son M-A-R, sin la «y».
+  # Se acepta la respuesta con o sin ellas, porque a veces sí aportan
+  # (iniciales de «y otros» = YO).
   CONNECTORS = %w[Y E O U NI].freeze
 
   def validate(record)
@@ -22,10 +24,14 @@ class CrypticWordplayValidator < ActiveModel::Validator
 
   private
 
+  # Dos definiciones y nada más: no hay indicador.
   def check_double_definition(record)
-    return if Array(record.definitions).size == 2
+    unless Array(record.definitions).size == 2
+      record.errors.add(:definitions, "tienen que ser exactamente 2 en una doble definición")
+    end
+    return if Array(record.indicators).empty?
 
-    record.errors.add(:definitions, "tienen que ser exactamente 2 en una doble definición")
+    record.errors.add(:indicators, "tienen que estar vacíos en una doble definición")
   end
 
   # La respuesta está escrita de corrido dentro del material.
@@ -43,15 +49,23 @@ class CrypticWordplayValidator < ActiveModel::Validator
   end
 
   def check_initials(record)
-    return if material_words(record).map { |word| word[0] }.join == answer(record)
+    return if letters_match?(record) { |word| word[0] }
 
     record.errors.add(:material, "no forma la respuesta con sus primeras letras")
   end
 
   def check_finals(record)
-    return if material_words(record).map { |word| word[-1] }.join == answer(record)
+    return if letters_match?(record) { |word| word[-1] }
 
     record.errors.add(:material, "no forma la respuesta con sus últimas letras")
+  end
+
+  # Prueba con todas las palabras y sin los conectores.
+  def letters_match?(record, &letter)
+    words = material_words(record)
+    [ words, words.reject { |word| CONNECTORS.include?(word) } ].any? do |candidate|
+      candidate.map(&letter).join == answer(record)
+    end
   end
 
   def answer(record) = TextNormalizer.call(record.answer)
@@ -61,6 +75,6 @@ class CrypticWordplayValidator < ActiveModel::Validator
   def material_words(record)
     Array(record.material).join(" ").split
                           .map { |word| TextNormalizer.call(word) }
-                          .reject { |word| word.empty? || CONNECTORS.include?(word) }
+                          .reject(&:empty?)
   end
 end
