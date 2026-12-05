@@ -41,4 +41,12 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
     assert_empty cookies[:session_id]
   end
+
+  test "un email con forma rara o vacío no da error" do
+    post session_path, params: { email_address: [ "a" ], password: "x" }
+    assert_redirected_to new_session_path
+
+    post session_path, params: { email_address: "", password: "" }
+    assert_redirected_to new_session_path
+  end
 end

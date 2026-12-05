@@ -87,12 +87,6 @@
       </table>
     </div>
 
-    <% if @sync_logs.total_pages > 1 %>
-      <nav class="d-flex justify-content-between align-items-center" aria-label="Paginado">
-        <%= link_to_prev_page @sync_logs, "← Más nuevas", class: "btn btn-outline-secondary btn-sm" %>
-        <span class="small text-body-secondary">Página <%= @sync_logs.current_page %> de <%= @sync_logs.total_pages %></span>
-        <%= link_to_next_page @sync_logs, "Más viejas →", class: "btn btn-outline-secondary btn-sm" %>
-      </nav>
-    <% end %>
+    <%= render "admin/shared/pagination", records: @sync_logs, prev_label: "← Más nuevas", next_label: "Más viejas →" %>
   <% end %>
 </section>

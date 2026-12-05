@@ -67,4 +67,11 @@ class GamesHelperTest < ActionView::TestCase
 
     assert_match "no hay", text
   end
+
+  test "la pista de ayuda avisa si el críptico no tiene ayuda" do
+    cryptic = cryptics(:mate)
+    cryptic.help = nil
+
+    assert_equal "este críptico no tiene una ayuda extra.", hint_text(game_with(cryptic, hints_used: 4), :help)
+  end
 end

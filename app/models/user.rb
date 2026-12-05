@@ -4,6 +4,8 @@
 # se le agregan el rol y si está activo. No se borra: se desactiva, porque
 # los SyncLog guardan qué admin sincronizó.
 class User < ApplicationRecord
+  PASSWORD_MIN_LENGTH = 8
+
   has_secure_password
   has_many :sessions, dependent: :destroy
 
@@ -18,11 +20,13 @@ class User < ApplicationRecord
   # Unicidad también en la base (índice único en email_address).
   validates :email_address, presence: true, uniqueness: true,
                             format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :password, length: { minimum: PASSWORD_MIN_LENGTH }, allow_nil: true
   validate :cannot_lose_admin_self, on: :update
   validate :keeps_one_active_admin, on: :update
 
-  # Un usuario desactivado pierde las sesiones abiertas en el momento.
-  after_update_commit :close_sessions, if: -> { saved_change_to_active?(to: false) }
+  # Un usuario desactivado pierde las sesiones abiertas en el momento. Si le
+  # cambian la contraseña, también (salvo la sesión desde la que se cambió).
+  after_update_commit :close_sessions, if: -> { saved_change_to_active?(to: false) || saved_change_to_password_digest? }
 
   private
 
@@ -47,6 +51,6 @@ class User < ApplicationRecord
   end
 
   def close_sessions
-    sessions.destroy_all
+    sessions.where.not(id: Current.session&.id).destroy_all
   end
 end

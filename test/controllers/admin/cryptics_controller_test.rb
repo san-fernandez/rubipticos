@@ -81,4 +81,32 @@ class Admin::CrypticsControllerTest < ActionDispatch::IntegrationTest
     assert cryptics(:camisa).reload.active?
     assert_not cryptics(:camisa).daily_candidate?
   end
+
+  test "muestra las estadísticas de cada críptico en el listado y en el detalle" do
+    freeze_time
+    cryptic = cryptics(:camisa)
+    solved = Game.create!(player: players(:pedrito), cryptic:)
+    solved.start!
+    travel 90.seconds do
+      solved.guess!(cryptic.answer)
+    end
+    lost = Game.create!(player: players(:bloqueado), cryptic:)
+    lost.start!
+    lost.surrender!
+
+    get admin_cryptic_path(cryptic)
+    assert_select "dd", text: "2"
+    assert_select "dd", text: "50 %"
+    assert_select "dd", text: "1:30"
+
+    get admin_cryptics_path
+    assert_select "td", text: "50 %"
+  end
+
+  test "un críptico que nadie jugó muestra cero y rayas" do
+    get admin_cryptic_path(cryptics(:mate))
+
+    assert_select "dd", text: "0"
+    assert_match "Todavía nadie terminó una partida", response.body
+  end
 end

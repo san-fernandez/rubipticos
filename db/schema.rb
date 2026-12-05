@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_143603) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_120300) do
   create_table "blocked_names", force: :cascade do |t|
     t.string "term", null: false
     t.datetime "created_at", null: false
@@ -36,10 +36,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_143603) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "daily_candidate", default: false, null: false
+    t.boolean "missing_from_source", default: false, null: false
     t.index ["difficulty", "active"], name: "index_cryptics_on_difficulty_and_active"
     t.index ["source_id"], name: "index_cryptics_on_source_id", unique: true
     t.check_constraint "cryptic_type IN ('anagrama', 'oculta', 'charada', 'contenedor', 'inversion', 'supresion', 'homofono', 'doble_definicion', 'iniciales', 'finales', 'sustitucion', 'simbolos', 'combinada')", name: "cryptics_type_check"
     t.check_constraint "difficulty IN ('facil', 'medio', 'avanzado')", name: "cryptics_difficulty_check"
+  end
+
+  create_table "daily_picks", force: :cascade do |t|
+    t.date "date", null: false
+    t.integer "cryptic_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cryptic_id"], name: "index_daily_picks_on_cryptic_id"
+    t.index ["date"], name: "index_daily_picks_on_date", unique: true
   end
 
   create_table "difficulty_settings", force: :cascade do |t|
@@ -71,8 +81,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_143603) do
     t.index ["player_id", "cryptic_id"], name: "index_games_on_player_id_and_cryptic_id", unique: true
     t.index ["player_id", "status"], name: "index_games_on_player_id_and_status"
     t.index ["player_id"], name: "index_games_on_player_id"
+    t.index ["player_id"], name: "index_games_on_player_id_open", unique: true, where: "status IN ('pending', 'playing')"
     t.check_constraint "attempts_count BETWEEN 0 AND 5", name: "games_attempts_count_check"
+    t.check_constraint "elapsed_seconds IS NULL OR elapsed_seconds >= 0", name: "games_elapsed_seconds_not_negative_check"
     t.check_constraint "hints_used BETWEEN 0 AND 4", name: "games_hints_used_check"
+    t.check_constraint "points >= 0", name: "games_points_not_negative_check"
     t.check_constraint "status = 'pending' OR started_at IS NOT NULL", name: "games_started_at_check"
     t.check_constraint "status IN ('pending', 'playing', 'solved', 'surrendered')", name: "games_status_check"
     t.check_constraint "status NOT IN ('solved', 'surrendered') OR elapsed_seconds IS NOT NULL", name: "games_elapsed_seconds_check"
@@ -88,8 +101,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_143603) do
     t.date "last_solved_on"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index "lower(name)", name: "index_players_on_lower_name", unique: true
+    t.string "name_key", null: false
+    t.index ["name_key"], name: "index_players_on_name_key", unique: true
     t.index ["token"], name: "index_players_on_token", unique: true
+    t.check_constraint "current_streak >= 0 AND best_streak >= 0", name: "players_streaks_check"
+    t.check_constraint "length(name) BETWEEN 3 AND 20", name: "players_name_length_check"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -148,6 +164,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_143603) do
     t.check_constraint "role IN ('admin', 'score_editor')", name: "users_role_check"
   end
 
+  add_foreign_key "daily_picks", "cryptics"
   add_foreign_key "games", "cryptics"
   add_foreign_key "games", "players"
   add_foreign_key "sessions", "users"

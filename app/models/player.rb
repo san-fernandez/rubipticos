@@ -5,6 +5,7 @@
 # El nombre se puede cambiar; partidas, racha y puntos pertenecen al jugador.
 class Player < ApplicationRecord
   NAME_LENGTH = (3..20)
+  SUGGESTION_ATTEMPTS = 1000
 
   has_secure_token :token
 
@@ -14,12 +15,26 @@ class Player < ApplicationRecord
   # falta dependent:.
   has_many :games
 
-  normalizes :name, with: ->(name) { name.strip }
+  # Saca los caracteres invisibles (espacio de ancho cero y otros de formato),
+  # pasa cualquier espacio Unicode (el duro, el ideográfico) a un espacio común
+  # y recorta los bordes. Sin esto se podían clonar nombres o esquivar los
+  # términos bloqueados con caracteres que no se ven.
+  normalizes :name, with: lambda { |name|
+    name.unicode_normalize(:nfc).gsub(/\p{Cf}/, "").gsub(/[[:space:]]+/, " ").strip
+  }
 
-  # La unicidad sin mayúsculas también está en la base:
-  # índice único sobre lower(name) (index_players_on_lower_name).
-  validates :name, presence: true, length: { in: NAME_LENGTH },
-                   uniqueness: { case_sensitive: false }
+  # Clave para comparar nombres sin distinguir mayúsculas. Se calcula en Ruby
+  # porque el lower() de SQLite no entiende tildes ni Ñ. Tiene índice único.
+  def self.name_key_for(name) = name.to_s.unicode_normalize(:nfkc).downcase
+
+  # name_key se actualiza junto con el nombre (también si se guarda sin validar).
+  def name=(value)
+    super
+    self.name_key = Player.name_key_for(name)
+  end
+
+  validates :name, presence: true, length: { in: NAME_LENGTH, allow_blank: true }
+  validate :name_unique
   validate :name_not_blocked
 
   # Los bloqueados no aparecen en la tabla de posiciones (lo usa P3).
@@ -29,21 +44,25 @@ class Player < ApplicationRecord
   # SQLite no toma la barra como escape salvo que se lo indique con ESCAPE:
   # sin eso, el "\_" que genera sanitize_sql_like no encuentra "Pedrito_2".
   scope :name_like, lambda { |text|
-    text.present? ? where("lower(name) LIKE ? ESCAPE '\\'", "%#{sanitize_sql_like(text.downcase)}%") : all
+    next all if text.blank?
+
+    where("name_key LIKE ? ESCAPE '\\'", "%#{sanitize_sql_like(name_key_for(text))}%")
   }
 
-  # Primera variante libre del nombre: "Pedrito" → "Pedrito_2", "Pedrito_3"...
-  # Recorre un rango infinito con un enumerador lazy: genera candidatos
-  # de a uno y se detiene en el primero que no está tomado.
+  # Primera variante libre y permitida del nombre: "Pedrito" → "Pedrito_2", "Pedrito_3"...
+  # Recorre los números con un enumerador lazy: genera candidatos de a uno y
+  # se detiene en el primero que no está tomado ni bloqueado.
   def self.suggest_name(base)
     base = base.to_s.strip
-    (2..).lazy
-         .map { |n| "#{base.first(NAME_LENGTH.max - n.to_s.size - 1)}_#{n}" }
-         .find { |candidate| !name_taken?(candidate) }
+    return if BlockedName.matches?(base)
+
+    (2..SUGGESTION_ATTEMPTS).lazy
+                            .map { |n| "#{base.first(NAME_LENGTH.max - n.to_s.size - 1)}_#{n}" }
+                            .find { |candidate| !name_taken?(candidate) && !BlockedName.matches?(candidate) }
   end
 
   def self.name_taken?(name)
-    where("lower(name) = ?", name.to_s.downcase).exists?
+    exists?(name_key: name_key_for(name))
   end
 
   # Cambio de nombre hecho por el propio jugador. El bloqueo es por el nombre:
@@ -82,7 +101,15 @@ class Player < ApplicationRecord
   # Compara con el nombre guardado, como lo hace la unicidad:
   # sin espacios en los bordes y sin distinguir mayúsculas.
   def same_name?(other)
-    other.to_s.strip.casecmp?(name_in_database.to_s)
+    Player.name_key_for(Player.normalize_value_for(:name, other.to_s)) == Player.name_key_for(name_in_database)
+  end
+
+  # La unicidad también está en la base: índice único sobre name_key.
+  def name_unique
+    return if name.blank?
+    return unless Player.where(name_key:).where.not(id:).exists?
+
+    errors.add(:name, :taken)
   end
 
   def name_not_blocked

@@ -61,9 +61,9 @@ class Leaderboard
   # Filtros encadenados sobre las mismas partidas: reinicio, bloqueados,
   # semana y dificultad. Cada línea agrega una condición al WHERE.
   def games_for_points
-    games = Leaderboard.counted_games(Game.all).joins(:player, :cryptic).merge(Player.visible)
+    games = Leaderboard.counted_games(Game.all).joins(:player).merge(Player.visible)
     games = games.where(finished_at: Time.current.beginning_of_week..) if tab == "semana"
-    games = games.where(cryptics: { difficulty: difficulty }) if difficulty
+    games = games.joins(:cryptic).where(cryptics: { difficulty: difficulty }) if difficulty
     games
   end
 
@@ -98,13 +98,16 @@ class Leaderboard
 
   # Decisión (el enunciado dice "mejor racha (activa)"): primero la racha
   # activa y, en empate, la mejor racha histórica. La racha activa depende de
-  # la fecha de hoy (Player#effective_streak), por eso se ordena en Ruby; son
-  # jugadores con racha, no partidas.
+  # la fecha de hoy: la base la calcula con el mismo criterio que
+  # Player#effective_streak (vale 0 si el último día resuelto es anterior a ayer).
   def streak_rows
-    players = Player.visible.where("best_streak > 0").to_a
-    sorted = players.sort_by { |player| [ -player.effective_streak, -player.best_streak, player.id ] }
+    active_streak = Player.sanitize_sql_array(
+      [ "CASE WHEN last_solved_on >= ? THEN current_streak ELSE 0 END", Date.current.yesterday ]
+    )
+    players = Player.visible.where("best_streak > 0")
+                    .order(Arel.sql("#{active_streak} DESC"), best_streak: :desc, id: :asc)
 
-    sorted.each_with_index.map do |player, index|
+    players.each_with_index.map do |player, index|
       Row.new(position: index + 1, player_id: player.id, name: player.name,
               streak: player.effective_streak, best_streak: player.best_streak, badge: player.streak_badge)
     end

@@ -54,15 +54,18 @@
     <div class="card">
       <div class="card-body">
         <h2 class="h6 card-title">Estadísticas</h2>
-        <%# Las calcula CrypticStats (Persona 3). %>
+        <%# Las calcula CrypticStats con las partidas terminadas. %>
         <dl class="row mb-0 small">
           <dt class="col-7">Veces jugado</dt>
-          <dd class="col-5 text-end">—</dd>
+          <dd class="col-5 text-end"><%= @stats[:plays] %></dd>
           <dt class="col-7">Porcentaje resuelto</dt>
-          <dd class="col-5 text-end">—</dd>
+          <dd class="col-5 text-end"><%= stat_percent(@stats[:solved_pct]) %></dd>
           <dt class="col-7">Tiempo promedio</dt>
-          <dd class="col-5 text-end">—</dd>
+          <dd class="col-5 text-end"><%= stat_duration(@stats[:avg_seconds]) %></dd>
         </dl>
+        <% if @stats[:plays].zero? %>
+          <p class="small text-body-secondary mb-0 mt-2">Todavía nadie terminó una partida con este críptico.</p>
+        <% end %>
       </div>
     </div>
   </div>

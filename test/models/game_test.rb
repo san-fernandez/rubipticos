@@ -109,7 +109,7 @@ class GameTest < ActiveSupport::TestCase
 
   test "guess! distingue la Ñ de la N" do
     @game.start!
-    @game.cryptic.answer = "AÑO"
+    @game.cryptic.update_columns(answer: "AÑO")
 
     assert_equal :wrong, @game.guess!("ano")
     assert_equal :solved, @game.guess!("año")
@@ -289,5 +289,31 @@ class GameTest < ActiveSupport::TestCase
     assert_equal 0, @game.reload.points
     assert_equal 0, @game.player.reload.current_streak
     assert_nil @game.player.last_solved_on
+  end
+
+  test "un jugador no puede tener dos partidas abiertas, ni en el modelo ni en la base" do
+    other = @game.player.games.build(cryptic: cryptics(:gato_inactivo))
+
+    assert_not other.valid?
+    assert_raises(ActiveRecord::RecordNotUnique) { other.save!(validate: false) }
+  end
+
+  test "una copia vieja de la partida no puede rendir una partida ya resuelta" do
+    @game.start!
+    stale = Game.find(@game.id)
+    @game.guess!(@game.cryptic.answer)
+
+    assert_raises(Game::NotPlayable) { stale.surrender! }
+    assert @game.reload.solved?
+  end
+
+  test "dos copias de la partida no pierden intentos" do
+    @game.start!
+    stale = Game.find(@game.id)
+
+    @game.guess!("mal")
+    stale.guess!("peor")
+
+    assert_equal 2, @game.reload.attempts_count
   end
 end
