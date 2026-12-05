@@ -10,13 +10,7 @@ module GamesHelper
     definition: "text-bg-warning", indicator: "text-bg-info", material: "text-bg-success"
   }.freeze
 
-  def format_seconds(seconds)
-    hours, rest = seconds.divmod(3600)
-    minutes, secs = rest.divmod(60)
-    return format("%d:%02d", minutes, secs) if hours.zero?
-
-    format("%d:%02d:%02d", hours, minutes, secs)
-  end
+  def format_seconds(seconds) = DisplayFormat.duration(seconds)
 
   def hint_label(hint) = HINT_LABELS.fetch(hint)
 
