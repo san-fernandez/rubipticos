@@ -22,6 +22,7 @@ class Cryptic < ApplicationRecord
   FRAGMENT_COLUMNS = %i[definitions indicators material].freeze
 
   has_many :games, dependent: :restrict_with_exception
+  has_many :daily_picks, dependent: :restrict_with_exception
 
   validates :source_id, presence: true, uniqueness: true
   validates :statement, :answer, :enumeration, presence: true

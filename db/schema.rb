@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_120200) do
   create_table "blocked_names", force: :cascade do |t|
     t.string "term", null: false
     t.datetime "created_at", null: false
@@ -43,6 +43,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
     t.check_constraint "difficulty IN ('facil', 'medio', 'avanzado')", name: "cryptics_difficulty_check"
   end
 
+  create_table "daily_picks", force: :cascade do |t|
+    t.date "date", null: false
+    t.integer "cryptic_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cryptic_id"], name: "index_daily_picks_on_cryptic_id"
+    t.index ["date"], name: "index_daily_picks_on_date", unique: true
+  end
+
   create_table "difficulty_settings", force: :cascade do |t|
     t.string "difficulty", null: false
     t.decimal "multiplier", precision: 4, scale: 2, null: false
@@ -72,8 +81,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
     t.index ["player_id", "cryptic_id"], name: "index_games_on_player_id_and_cryptic_id", unique: true
     t.index ["player_id", "status"], name: "index_games_on_player_id_and_status"
     t.index ["player_id"], name: "index_games_on_player_id"
+    t.index ["player_id"], name: "index_games_on_player_id_open", unique: true, where: "status IN ('pending', 'playing')"
     t.check_constraint "attempts_count BETWEEN 0 AND 5", name: "games_attempts_count_check"
+    t.check_constraint "elapsed_seconds IS NULL OR elapsed_seconds >= 0", name: "games_elapsed_seconds_not_negative_check"
     t.check_constraint "hints_used BETWEEN 0 AND 4", name: "games_hints_used_check"
+    t.check_constraint "points >= 0", name: "games_points_not_negative_check"
     t.check_constraint "status = 'pending' OR started_at IS NOT NULL", name: "games_started_at_check"
     t.check_constraint "status IN ('pending', 'playing', 'solved', 'surrendered')", name: "games_status_check"
     t.check_constraint "status NOT IN ('solved', 'surrendered') OR elapsed_seconds IS NOT NULL", name: "games_elapsed_seconds_check"
@@ -149,6 +161,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
     t.check_constraint "role IN ('admin', 'score_editor')", name: "users_role_check"
   end
 
+  add_foreign_key "daily_picks", "cryptics"
   add_foreign_key "games", "cryptics"
   add_foreign_key "games", "players"
   add_foreign_key "sessions", "users"
