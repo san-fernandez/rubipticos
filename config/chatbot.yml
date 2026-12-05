@@ -1,16 +1,4 @@
-# Nodos del chatbot de "Cómo se juega" (lo lee ChatbotTree).
-#
-# Cada nodo tiene:
-#   message:        lo que dice el bot.
-#   example:        (opcional) un críptico de ejemplo, INVENTADO: ninguno puede
-#                   ser un críptico del catálogo (no regalamos respuestas).
-#   example_answer: (opcional) su respuesta.
-#   explanation:    (opcional) cómo se resuelve el ejemplo.
-#   options:        botones; cada uno lleva a otro nodo (target).
-#
-# "Volver al menú" se agrega solo a todos los nodos salvo welcome.
-# Los tests verifican que cada target exista, que haya un nodo type_<tipo>
-# por cada Cryptic::TYPES y que ningún ejemplo sea del catálogo.
+# Textos del chatbot y de "Cómo se juega". Los ejemplos son inventados: ninguno es del catálogo.
 
 welcome:
   message: "¡Hola! Soy el ayudante de Rubípticos. Te explico cómo se juega. ¿Por dónde empezamos?"
@@ -174,10 +162,11 @@ type_combinada:
 attempts:
   message: >-
     Elegís una dificultad (fácil, medio o avanzado) y te toca al azar un críptico
-    que no jugaste. Al tocar «Jugar» arranca el cronómetro. Tenés hasta 5 intentos;
-    no importan las tildes, las mayúsculas ni los espacios, pero la Ñ no es lo mismo
-    que la N. No hay tiempo límite. Si te rendís, ves la respuesta y la explicación,
-    pero sumás 0 puntos. Cada críptico se juega una sola vez.
+    que no jugaste. Al tocar «Jugar» arranca el cronómetro; no hay tiempo límite.
+    Tenés hasta 5 intentos. No importan las tildes, las mayúsculas, los espacios ni
+    los signos, pero la Ñ no es lo mismo que la N. Si te rendís o fallás el quinto
+    intento, la partida termina con 0 puntos y ves la respuesta y la explicación.
+    Cada críptico se juega una sola vez.
   options:
     - { text: "¿Y las pistas?", target: hints }
     - { text: "¿Cómo se calculan los puntos?", target: scoring }
