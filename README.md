@@ -11,7 +11,7 @@ Por ejemplo, en «Pato rosado esconde un animal de las corridas (4)» la definic
 | Persona 1 — Santiago Fernández ([@san-fernandez](https://github.com/san-fernandez)) | Catálogo y sincronización con la API |
 | Persona 2 — Javier Jurado ([@javijurado04](https://github.com/javijurado04)) | Partida y Críptico del día |
 | Persona 3 — Santiago Swanston ([@SantiagoSwanston](https://github.com/SantiagoSwanston)) | Puntaje, rachas, tabla de posiciones, estadísticas y Compartir |
-| Persona 4 — _(nombre)_ ([@ignagallardo](https://github.com/ignagallardo)) | Proyecto base, autenticación y permisos, backend de usuarios y jugadores, identidad del jugador, layouts, chatbot y README |
+| Persona 4 — Ignacio Gallardo ([@ignagallardo](https://github.com/ignagallardo)) | Proyecto base, autenticación y permisos, backend de usuarios y jugadores, identidad del jugador, layouts, chatbot y README |
 
 ## Qué tiene
 
