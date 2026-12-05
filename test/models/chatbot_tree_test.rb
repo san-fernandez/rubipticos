@@ -19,9 +19,18 @@ class ChatbotTreeTest < ActiveSupport::TestCase
   end
 
   test "tiene los nodos del recorrido mínimo" do
-    %w[welcome what_is parts types scoring hints streaks].each do |id|
+    %w[welcome what_is parts types attempts scoring hints streaks daily].each do |id|
       assert_includes ChatbotTree.ids, id
     end
+  end
+
+  test "el nodo de intentos explica las reglas de la partida" do
+    message = ChatbotTree.node("attempts").message
+
+    assert_includes message, "hasta #{Game::MAX_ATTEMPTS} intentos"
+    assert_includes message, "los signos"
+    assert_includes message, "fallás el quinto intento"
+    assert_includes message, "0 puntos"
   end
 
   test "ningún ejemplo es un críptico activo de la base" do
