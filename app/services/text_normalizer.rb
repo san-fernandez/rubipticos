@@ -6,12 +6,22 @@
 #   TextNormalizer.call("  Jamón ") # => "JAMON"
 #   TextNormalizer.call("año")      # => "AÑO"
 #
-# No se usa unicode_normalize(:nfd) a secas porque también le sacaría la
-# tilde a la ñ (la convertiría en N).
+# Primero se pasa a NFC: así una ñ escrita como «n + tilde combinable» (algunos
+# teclados y el copiar y pegar la generan) queda como una sola letra Ñ.
+# No se usa unicode_normalize(:nfd) para sacar las tildes porque también le
+# sacaría la tilde a la ñ (la convertiría en N).
 class TextNormalizer
-  ACCENTS = { "Á" => "A", "É" => "E", "Í" => "I", "Ó" => "O", "Ú" => "U", "Ü" => "U" }.freeze
+  ACCENTS = {
+    "Á" => "A", "À" => "A", "Â" => "A", "Ä" => "A",
+    "É" => "E", "È" => "E", "Ê" => "E", "Ë" => "E",
+    "Í" => "I", "Ì" => "I", "Î" => "I", "Ï" => "I",
+    "Ó" => "O", "Ò" => "O", "Ô" => "O", "Ö" => "O",
+    "Ú" => "U", "Ù" => "U", "Û" => "U", "Ü" => "U",
+    "Ç" => "C"
+  }.freeze
+  ACCENTED = Regexp.union(ACCENTS.keys).freeze
 
   def self.call(text)
-    text.to_s.upcase.gsub(/[ÁÉÍÓÚÜ]/, ACCENTS).gsub(/[^A-ZÑ]/, "")
+    text.to_s.unicode_normalize(:nfc).upcase.gsub(ACCENTED, ACCENTS).gsub(/[^A-ZÑ]/, "")
   end
 end

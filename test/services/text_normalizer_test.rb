@@ -25,4 +25,12 @@ class TextNormalizerTest < ActiveSupport::TestCase
   test "nil da un texto vacío" do
     assert_equal "", TextNormalizer.call(nil)
   end
+
+  test "una ñ escrita como n más tilde combinable sigue siendo Ñ" do
+    assert_equal "AÑO", TextNormalizer.call("an\u0303o")
+  end
+
+  test "otras vocales acentuadas también pierden el acento" do
+    assert_equal "ALAFRANCAISE", TextNormalizer.call("à la française")
+  end
 end
