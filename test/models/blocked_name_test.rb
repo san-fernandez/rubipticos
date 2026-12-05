@@ -17,4 +17,8 @@ class BlockedNameTest < ActiveSupport::TestCase
     assert_not BlockedName.matches?("Pedrito")
     assert_not BlockedName.matches?(nil)
   end
+
+  test "un término tiene al menos 3 letras" do
+    assert_not BlockedName.new(term: "a").valid?
+  end
 end

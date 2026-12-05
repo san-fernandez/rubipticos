@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_120200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_120300) do
   create_table "blocked_names", force: :cascade do |t|
     t.string "term", null: false
     t.datetime "created_at", null: false
@@ -101,8 +101,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_120200) do
     t.date "last_solved_on"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index "lower(name)", name: "index_players_on_lower_name", unique: true
+    t.string "name_key", null: false
+    t.index ["name_key"], name: "index_players_on_name_key", unique: true
     t.index ["token"], name: "index_players_on_token", unique: true
+    t.check_constraint "current_streak >= 0 AND best_streak >= 0", name: "players_streaks_check"
+    t.check_constraint "length(name) BETWEEN 3 AND 20", name: "players_name_length_check"
   end
 
   create_table "sessions", force: :cascade do |t|

@@ -6,6 +6,10 @@
 class PlayersController < PublicController
   before_action :redirect_if_player, only: %i[new create]
   before_action :redirect_unless_player, only: %i[edit update destroy]
+  # Crear jugadores no pide nada más que un nombre: se limita para que no se
+  # puedan crear en masa.
+  rate_limit to: 10, within: 1.minute, only: :create,
+             with: -> { redirect_to new_player_path, alert: "Demasiados intentos. Probá de nuevo en un minuto." }
 
   def new
     @player = Player.new
