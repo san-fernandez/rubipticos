@@ -40,7 +40,12 @@ module Authentication
       session.delete(:return_to_after_authenticating) || admin_root_url
     end
 
+    # reset_session antes de loguear evita la fijación de sesión; se conserva
+    # solo la página a la que había que volver.
     def start_new_session_for(user)
+      return_to = session[:return_to_after_authenticating]
+      reset_session
+      session[:return_to_after_authenticating] = return_to if return_to
       user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
         Current.session = session
         cookies.signed.permanent[:session_id] = { value: session.id, httponly: true, same_site: :lax }
