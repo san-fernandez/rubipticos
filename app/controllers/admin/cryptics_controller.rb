@@ -13,7 +13,7 @@ class Admin::CrypticsController < Admin::BaseController
     @cryptics = Cryptic.by_difficulty(@filters[:difficulty]).by_type(@filters[:cryptic_type])
                        .by_status(@filters[:status]).by_origin(@filters[:origin])
                        .by_daily(@filters[:daily])
-                       .order(:source_id).page(params[:page]).per(PER_PAGE)
+                       .order(:source_id).page(page_number).per(PER_PAGE)
   end
 
   def show
@@ -33,6 +33,8 @@ class Admin::CrypticsController < Admin::BaseController
     @cryptic = Cryptic.find(params[:id])
   end
 
+  # Filtros opcionales de la URL: params.expect exigiría que vengan todos.
+  # permit solo deja pasar valores simples, así que un array no rompe nada.
   def filter_params
     params.permit(:difficulty, :cryptic_type, :status, :origin, :daily)
   end

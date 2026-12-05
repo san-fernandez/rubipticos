@@ -7,8 +7,8 @@ class Admin::PlayersController < Admin::BaseController
   PER_PAGE = 25
 
   def index
-    @query = params[:q]
-    @players = Player.name_like(@query).order(:name).page(params[:page]).per(PER_PAGE)
+    @query = params[:q].is_a?(String) ? params[:q] : nil
+    @players = Player.name_like(@query).order(:name).page(page_number).per(PER_PAGE)
     # Puntos y partidas de toda la página en dos consultas (servicio de P3, sin N+1).
     @totals = PlayerTotals.for_all(@players.map(&:id))
     @leaderboard_reset_at = Setting.current.leaderboard_reset_at
@@ -22,6 +22,10 @@ class Admin::PlayersController < Admin::BaseController
   def update
     player = Player.find(params[:id])
     attributes = params.expect(player: %i[blocked add_term])
+    # Sin "blocked" no se toca nada: antes un pedido con solo add_term
+    # desbloqueaba al jugador sin querer.
+    return redirect_back_or_to admin_players_path, alert: "Falta indicar si se bloquea o se desbloquea." if attributes[:blocked].nil?
+
     player.update_block!(blocked: boolean(attributes[:blocked]), add_term: boolean(attributes[:add_term]))
 
     redirect_back_or_to admin_players_path, notice: block_notice(player)

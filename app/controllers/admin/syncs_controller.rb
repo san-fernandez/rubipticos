@@ -8,7 +8,7 @@ class Admin::SyncsController < Admin::BaseController
   def index
     @source_url = Setting.current.source_url
     @last_sync = SyncLog.recent.first
-    @sync_logs = SyncLog.recent.includes(:user).page(params[:page]).per(PER_PAGE)
+    @sync_logs = SyncLog.recent.includes(:user).page(page_number).per(PER_PAGE)
   end
 
   def create

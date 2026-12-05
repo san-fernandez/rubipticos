@@ -11,7 +11,10 @@ class SessionsController < ApplicationController
   def create
     # authenticate_by compara la contraseña aunque el email no exista (tarda lo
     # mismo), así no se puede averiguar qué emails están registrados.
-    user = User.authenticate_by(params.permit(:email_address, :password))
+    credentials = params.permit(:email_address, :password)
+    # Con un dato vacío o con otra forma (un array) authenticate_by lanzaba un
+    # error 500: se trata igual que unas credenciales incorrectas.
+    user = User.authenticate_by(credentials) if credentials.values_at(:email_address, :password).all?(&:present?)
 
     if user&.active?
       start_new_session_for user
