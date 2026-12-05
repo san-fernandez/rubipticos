@@ -24,7 +24,7 @@ class Admin::CrypticsController < Admin::BaseController
 
   def update
     if @cryptic.update(params.expect(cryptic: %i[active daily_candidate]))
-      redirect_back_or_to admin_cryptic_path(@cryptic), notice: update_notice
+      redirect_back_or_to admin_cryptic_path(@cryptic), notice: helpers.cryptic_update_notice(@cryptic)
     else
       redirect_back_or_to admin_cryptic_path(@cryptic), alert: @cryptic.errors.full_messages.to_sentence
     end
@@ -40,13 +40,5 @@ class Admin::CrypticsController < Admin::BaseController
   # permit solo deja pasar valores simples, así que un array no rompe nada.
   def filter_params
     params.permit(:difficulty, :cryptic_type, :status, :origin, :daily)
-  end
-
-  def update_notice
-    if @cryptic.saved_change_to_daily_candidate?
-      return "El críptico #{@cryptic.source_id} #{@cryptic.daily_candidate? ? "quedó reservado" : "ya no está reservado"} para el Críptico del día."
-    end
-
-    "El críptico #{@cryptic.source_id} quedó #{@cryptic.active? ? "activo" : "inactivo"}."
   end
 end

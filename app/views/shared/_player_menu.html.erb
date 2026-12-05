@@ -11,7 +11,7 @@
         <li>
           <%= button_to "Empezar como otro jugador", player_path, method: :delete,
                         class: "dropdown-item text-danger",
-                        form: { data: { turbo_confirm: "Vas a perder el acceso a tu jugador actual y no se puede recuperar. ¿Seguro?" } } %>
+                        form: { data: { turbo_confirm: forget_player_confirm } } %>
         </li>
       </ul>
     </li>

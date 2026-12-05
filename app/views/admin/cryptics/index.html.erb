@@ -81,10 +81,4 @@
   <p class="text-body-secondary">No hay crípticos con esos filtros.</p>
 <% end %>
 
-<% if @cryptics.total_pages > 1 %>
-  <nav class="d-flex justify-content-between align-items-center" aria-label="Paginado">
-    <%= link_to_prev_page @cryptics, "← Anteriores", class: "btn btn-outline-secondary btn-sm" %>
-    <span class="small text-body-secondary">Página <%= @cryptics.current_page %> de <%= @cryptics.total_pages %></span>
-    <%= link_to_next_page @cryptics, "Siguientes →", class: "btn btn-outline-secondary btn-sm" %>
-  </nav>
-<% end %>
+<%= render "admin/shared/pagination", records: @cryptics %>
