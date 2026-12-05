@@ -33,7 +33,7 @@ module GamesHelper
       else
         "indicador en celeste y material en verde."
       end
-    when :help then cryptic.help
+    when :help then cryptic.help.presence || "este críptico no tiene una ayuda extra."
     end
   end
 

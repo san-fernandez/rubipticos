@@ -49,4 +49,10 @@ class ChatbotsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "turbo-frame#chatbot", 1
   end
+
+  test "en la página del chatbot, Cómo se juega del menú navega en lugar de abrir el panel" do
+    get chatbot_path
+
+    assert_select "nav a[href='#{help_path}']:not([data-bs-toggle])", text: "Cómo se juega"
+  end
 end

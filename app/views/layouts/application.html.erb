@@ -8,6 +8,15 @@
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%# Aplica el tema guardado antes de pintar la página, así no parpadea en claro.
+        Lo sigue manejando theme_controller.js; esto solo evita el destello inicial. %>
+    <%= javascript_tag nonce: true do %>
+      try {
+        const theme = localStorage.getItem("theme") ||
+          (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+        document.documentElement.dataset.bsTheme = theme
+      } catch (e) {}
+    <% end %>
 
     <%= yield :head %>
 
@@ -32,11 +41,16 @@
             <li class="nav-item"><%= link_to "Jugar", new_game_path, class: "nav-link" %></li>
             <li class="nav-item"><%= link_to "Mi racha", streak_path, class: "nav-link" %></li>
             <li class="nav-item"><%= link_to "Tabla de posiciones", leaderboard_path, class: "nav-link" %></li>
-            <%# Abre el panel del chatbot; sin JavaScript, el href lleva a la página de reglas. %>
+            <%# Abre el panel del chatbot; sin JavaScript, el href lleva a la página de reglas.
+                En la página del chatbot no hay panel: ahí el link navega normalmente. %>
             <li class="nav-item">
-              <%= link_to "Cómo se juega", help_path, class: "nav-link",
-                          data: { bs_toggle: "offcanvas", bs_target: "#chatbot-panel" },
-                          aria: { controls: "chatbot-panel" } %>
+              <% if content_for?(:without_chatbot_panel) %>
+                <%= link_to "Cómo se juega", help_path, class: "nav-link" %>
+              <% else %>
+                <%= link_to "Cómo se juega", help_path, class: "nav-link",
+                            data: { bs_toggle: "offcanvas", bs_target: "#chatbot-panel" },
+                            aria: { controls: "chatbot-panel" } %>
+              <% end %>
             </li>
           </ul>
           <%= render "shared/player_menu" %>
@@ -45,7 +59,7 @@
       </div>
     </nav>
 
-    <main class="container pb-5">
+    <main class="container <%= content_for?(:without_chatbot_panel) ? "pb-5" : "main-with-launcher" %>">
       <%# La partida muestra el aviso dentro de su Turbo Frame. %>
       <%= render "shared/flash" unless content_for?(:flash_in_frame) %>
       <%= yield %>

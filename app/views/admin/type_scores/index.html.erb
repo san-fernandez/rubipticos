@@ -24,7 +24,7 @@
             <%= form_with model: [ :admin, type_score ], class: "d-flex gap-2" do |form| %>
               <%= form.label :points, "Puntos de #{label}", class: "visually-hidden" %>
               <%= form.number_field :points, min: TypeScore::MIN_POINTS, max: TypeScore::MAX_POINTS, step: 1,
-                                    required: true, class: "form-control form-control-sm", style: "max-width: 8rem" %>
+                                    required: true, class: "form-control form-control-sm input-narrow" %>
               <%= form.submit "Guardar", class: "btn btn-sm btn-primary" %>
             <% end %>
           </td>
