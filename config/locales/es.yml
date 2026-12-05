@@ -73,6 +73,8 @@ es:
         multiplier: "Multiplicador"
         reference_seconds: "Tiempo de referencia"
     errors:
+      messages:
+        password_too_long: "es demasiado larga (máximo 72 bytes)"
       models:
         user:
           cannot_lose_admin_self: "No podés desactivarte ni quitarte el rol de administrador a vos mismo."
