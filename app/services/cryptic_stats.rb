@@ -29,20 +29,9 @@ class CrypticStats
                       Arel.sql("AVG(CASE WHEN status = 'solved' THEN 100.0 ELSE 0 END)"),
                       Arel.sql("AVG(CASE WHEN status = 'solved' THEN elapsed_seconds END)"))
 
-    stats = {}
-    rows.each do |cryptic_id, plays, solved_pct, avg_seconds|
-      stats[cryptic_id] = { plays: plays, solved_pct: solved_pct.round, avg_seconds: round_or_nil(avg_seconds) }
-    end
-    stats
-  end
-
-  # Si ninguna partida se resolvió, el promedio de tiempo es NULL (nil en Ruby).
-  def self.round_or_nil(value)
-    if value.nil?
-      nil
-    else
-      value.round
+    # Si ninguna partida se resolvió, el promedio de tiempo es NULL (nil en Ruby).
+    rows.to_h do |cryptic_id, plays, solved_pct, avg_seconds|
+      [ cryptic_id, { plays:, solved_pct: solved_pct.round, avg_seconds: avg_seconds&.round } ]
     end
   end
-  private_class_method :round_or_nil
 end

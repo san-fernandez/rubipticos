@@ -63,10 +63,7 @@
           <td class="text-nowrap"><%= cryptic.type_label %></td>
           <td><%= cryptic.difficulty_label %></td>
           <td class="small text-nowrap"><%= cryptic.origin %></td>
-          <%# Las estadísticas las calcula CrypticStats (Persona 3). %>
-          <td class="text-end">—</td>
-          <td class="text-end">—</td>
-          <td class="text-end">—</td>
+          <%= render "stats_cells", stats: @stats.fetch(cryptic.id, CrypticStats::EMPTY) %>
           <td><%= render "status_badge", cryptic: %></td>
           <td>
             <div class="d-flex gap-2 justify-content-end">

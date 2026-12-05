@@ -14,9 +14,12 @@ class Admin::CrypticsController < Admin::BaseController
                        .by_status(@filters[:status]).by_origin(@filters[:origin])
                        .by_daily(@filters[:daily])
                        .order(:source_id).page(page_number).per(PER_PAGE)
+    # Estadísticas de toda la página en una sola consulta (sin N+1).
+    @stats = CrypticStats.for_all(@cryptics.map(&:id))
   end
 
   def show
+    @stats = CrypticStats.call(@cryptic)
   end
 
   def update
