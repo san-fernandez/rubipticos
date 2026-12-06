@@ -1,11 +1,5 @@
 # frozen_string_literal: true
 
-# Árbol de nodos del chatbot de "Cómo se juega". Es un PORO (objeto Ruby
-# común, no ActiveRecord): lee config/chatbot.yml una sola vez, lo congela
-# y responde qué dice cada nodo y adónde llevan sus opciones.
-#
-#   ChatbotTree.node("types").message
-#   ChatbotTree.node("cualquier-cosa").id # => "welcome" (fallback)
 class ChatbotTree
   PATH = Rails.root.join("config/chatbot.yml")
   ROOT = "welcome"

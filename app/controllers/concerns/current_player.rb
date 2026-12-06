@@ -1,12 +1,5 @@
 # frozen_string_literal: true
 
-# Identifica al jugador del sitio público por el token guardado en una
-# cookie firmada. Lo incluye PublicController, así lo tienen todos los
-# controladores públicos (juego, racha, tabla, etc.).
-#
-# cookies.signed: Rails firma el valor con secret_key_base. Si alguien edita
-# la cookie a mano la firma no coincide, Rails la descarta y devuelve nil.
-# La cookie guarda SOLO el token: puntos, partidas y rachas están en la base.
 module CurrentPlayer
   extend ActiveSupport::Concern
 

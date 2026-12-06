@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-# Jugadores en el backend (solo admin): listado con búsqueda, bloquear y
-# desbloquear, bloquear prohibiendo el nombre en un solo paso y reiniciar
-# la tabla de posiciones.
 class Admin::PlayersController < Admin::BaseController
   PER_PAGE = 25
 

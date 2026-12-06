@@ -140,4 +140,10 @@ class PlayerTest < ActiveSupport::TestCase
 
     assert_equal [ player ], Player.name_like("éba").to_a
   end
+
+  test "name_like ignora los espacios en los bordes" do
+    player = Player.create!(name: "Marcelina")
+
+    assert_equal [ player ], Player.name_like("  celin ").to_a
+  end
 end

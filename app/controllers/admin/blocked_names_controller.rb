@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# Términos que un jugador no puede usar en su nombre (solo admin).
-# Un nombre se rechaza si CONTIENE alguno (ver BlockedName.matches?).
-# Agregar un término no cambia los nombres que ya existen: para eso se
-# bloquea al jugador desde el listado de jugadores.
 class Admin::BlockedNamesController < Admin::BaseController
   def index
     @blocked_name = BlockedName.new
