@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-# Identidad del jugador: elegir nombre, cambiarlo y "empezar como otro".
-# Es un recurso singular (resource :player): siempre se trata del jugador
-# de la cookie, nunca de otro, así que no hay id en la URL.
 class PlayersController < PublicController
   before_action :redirect_if_player, only: %i[new create]
   before_action :redirect_unless_player, only: %i[edit update destroy]

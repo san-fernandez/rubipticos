@@ -1,11 +1,5 @@
 # frozen_string_literal: true
 
-# Base de todos los controladores del backend (/admin).
-# El login lo exige ApplicationController (concern Authentication).
-# Acá se controla, en el servidor, que el usuario esté activo y sea admin:
-# ocultar links del menú no alcanza, porque la URL se puede escribir a mano.
-# Los controladores que puede usar el editor de puntajes hacen
-# skip_before_action :require_admin!
 class Admin::BaseController < ApplicationController
   layout "admin"
 

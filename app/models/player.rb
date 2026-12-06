@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-# Jugador del sitio público. No tiene cuenta: se identifica con un token
-# aleatorio que se guarda en una cookie firmada (ver concern CurrentPlayer).
-# El nombre se puede cambiar; partidas, racha y puntos pertenecen al jugador.
 class Player < ApplicationRecord
   NAME_LENGTH = (3..20)
 
@@ -29,6 +26,7 @@ class Player < ApplicationRecord
   # SQLite no toma la barra como escape salvo que se lo indique con ESCAPE:
   # sin eso, el "\_" que genera sanitize_sql_like no encuentra "Pedrito_2".
   scope :name_like, lambda { |text|
+    text = text.to_s.strip
     text.present? ? where("lower(name) LIKE ? ESCAPE '\\'", "%#{sanitize_sql_like(text.downcase)}%") : all
   }
 
@@ -46,10 +44,7 @@ class Player < ApplicationRecord
     where("lower(name) = ?", name.to_s.downcase).exists?
   end
 
-  # Cambio de nombre hecho por el propio jugador. El bloqueo es por el nombre:
-  # solo se desbloquea si elige uno DISTINTO (que además pasa las validaciones,
-  # incluidos los términos bloqueados). Mandar el mismo nombre, aunque sea con
-  # otras mayúsculas, no lo libera.
+  # Un jugador bloqueado solo se desbloquea eligiendo un nombre distinto.
   def rename(new_name)
     if blocked? && same_name?(new_name)
       errors.add(:name, :still_blocked)
@@ -59,11 +54,7 @@ class Player < ApplicationRecord
     update(name: new_name, blocked: false)
   end
 
-  # Bloqueo o desbloqueo hecho por el admin. Con add_term, además agrega el
-  # nombre como término bloqueado, así nadie más puede usarlo: las dos cosas
-  # en una transacción (o se hacen ambas o ninguna).
-  # update_attribute saltea las validaciones a propósito: se bloquea justamente
-  # porque el nombre no es aceptable, y eso no debe impedir guardar el bloqueo.
+  # update_attribute saltea las validaciones: un nombre inválido no debe impedir bloquearlo.
   def update_block!(blocked:, add_term: false)
     transaction do
       update_attribute(:blocked, blocked)

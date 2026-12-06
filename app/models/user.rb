@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-# Usuario del backend. Lo creó el generador de autenticación de Rails 8;
-# se le agregan el rol y si está activo. No se borra: se desactiva, porque
-# los SyncLog guardan qué admin sincronizó.
 class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy

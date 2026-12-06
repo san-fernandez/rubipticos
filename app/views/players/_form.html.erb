@@ -1,6 +1,3 @@
-<%# Formulario compartido por "elegir nombre" (new) y "cambiar nombre" (edit).
-    url: player_path porque es un recurso singular; form_with elige POST o PATCH
-    según el jugador esté guardado o no. %>
 <%= form_with model: player, url: player_path do |form| %>
   <div class="mb-3">
     <%= form.label :name, class: "form-label" %>

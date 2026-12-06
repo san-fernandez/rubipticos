@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-# ABM de usuarios del backend (solo admin: lo exige Admin::BaseController).
-# No hay destroy: un usuario se desactiva (update de active), porque los
-# SyncLog guardan qué admin sincronizó. Las reglas (último admin, no
-# desactivarse a uno mismo, cerrar sesiones) están en el modelo User.
 class Admin::UsersController < Admin::BaseController
   PER_PAGE = 20
 

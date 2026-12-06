@@ -1,8 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Tema claro u oscuro con data-bs-theme de Bootstrap 5.3.
-// La preferencia es solo visual: se guarda en localStorage (lo permite el
-// enunciado). Nada del juego (puntos, partidas) va a localStorage.
 export default class extends Controller {
   static targets = ["icon"]
 
