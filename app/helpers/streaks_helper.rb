@@ -2,7 +2,9 @@
 
 # Lógica de presentación de Mi racha (las vistas solo imprimen).
 module StreaksHelper
-  def days_text(days) = DisplayFormat.days(days)
+  def days_text(days)
+    DisplayFormat.days(days)
+  end
 
   # Si no la resolvió, usa el mismo texto que la pantalla de la partida
   # (GamesHelper#surrendered_title): "Te rendiste" o "Se terminaron los intentos".
@@ -19,6 +21,7 @@ module StreaksHelper
 
     days, badge = next_badge
     missing = days - player.best_streak
-    "#{missing == 1 ? 'Te falta' : 'Te faltan'} #{days_text(missing)} de mejor racha para «#{badge}»."
+    verb = missing == 1 ? "Te falta" : "Te faltan"
+    "#{verb} #{days_text(missing)} de mejor racha para «#{badge}»."
   end
 end

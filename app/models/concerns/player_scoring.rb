@@ -26,13 +26,21 @@ module PlayerScoring
 
   # Nombre de la insignia más alta según la mejor racha, o nil si no llegó a ninguna.
   def streak_badge
-    STREAK_BADGES.find { |days, _badge| best_streak >= days }&.last
+    STREAK_BADGES.each do |days, badge|
+      return badge if best_streak >= days
+    end
+
+    nil
   end
 
   # La próxima insignia que puede ganar, como [días, nombre]; nil si ya tiene la más alta.
   # reverse recorre de menor a mayor: la primera que todavía no alcanzó es la próxima.
   def next_badge
-    STREAK_BADGES.reverse.find { |days, _badge| best_streak < days }
+    STREAK_BADGES.reverse.each do |days, badge|
+      return [ days, badge ] if best_streak < days
+    end
+
+    nil
   end
 
   # Puntos para la tabla: suma de las partidas resueltas desde el último reinicio.
