@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-# Estadísticas de cada críptico para el admin (las muestra la Persona 1):
-# veces jugado, porcentaje resuelto y tiempo promedio.
+# Estadísticas de cada críptico para el admin: veces jugado, porcentaje
+# resuelto y tiempo promedio. Las usa Admin::CrypticsController
+# (app/controllers/admin/cryptics_controller.rb), en el listado y el detalle.
 #
 #   CrypticStats.call(cryptic)          # => { plays: 4, solved_pct: 75, avg_seconds: 132 }
 #   CrypticStats.for_all([ 1, 2, 3 ])   # => { 1 => {...}, 3 => {...} }

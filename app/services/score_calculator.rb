@@ -5,7 +5,7 @@
 #   puntos = base × factor de tiempo × factor de pistas × factor de racha
 #
 # redondeado al entero más cercano y con un mínimo de 10 puntos.
-# Lo llama Game#solve! (Persona 2) al resolver, después de StreakUpdater.
+# Lo llama Game#solve! (app/models/game.rb) al resolver, después de StreakUpdater.
 # Rendirse no pasa por acá: esa partida guarda 0 puntos directamente.
 #
 # Las cuentas se hacen con BigDecimal (decimales exactos) y no con Float,

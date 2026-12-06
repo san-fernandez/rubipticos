@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-# Métodos de racha que la Persona 3 le agrega al jugador. Están en un concern
-# (y no directamente en player.rb, que es de la Persona 4) para que cada uno
-# trabaje en su archivo. Player lo incluye con `include PlayerScoring`.
+# Métodos de racha y puntos que se le agregan al jugador. Están en un concern
+# (y no directamente en player.rb) para no pisar los cambios de otro integrante
+# en ese archivo. Player (app/models/player.rb) lo incluye con `include PlayerScoring`.
 module PlayerScoring
   extend ActiveSupport::Concern
 
