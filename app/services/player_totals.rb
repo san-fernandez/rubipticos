@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# Puntos y cantidad de partidas de varios jugadores, para el listado del admin
-# de jugadores (Persona 4):
+# Puntos y cantidad de partidas de varios jugadores, para el listado de jugadores
+# del admin. Lo usa Admin::PlayersController (app/controllers/admin/players_controller.rb):
 #
 #   PlayerTotals.for_all([ 1, 2 ]) # => { 1 => { points: 340, games: 5 }, 2 => { points: 0, games: 0 } }
 #

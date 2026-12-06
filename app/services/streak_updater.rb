@@ -2,7 +2,7 @@
 
 # Actualiza la racha de un jugador cuando RESUELVE un críptico y devuelve los
 # días de racha contando hoy (ScoreCalculator los usa para el factor de racha).
-# Lo llama Game#solve! (Persona 2), dentro de la misma transacción que guarda
+# Lo llama Game#solve! (app/models/game.rb), dentro de la misma transacción que guarda
 # los puntos: si algo falla, la racha tampoco se guarda.
 #
 # Decisión del grupo: un día cuenta si el jugador resolvió al menos un críptico.
