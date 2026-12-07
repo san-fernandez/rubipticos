@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 # Una partida terminada (resuelta o rendida) siempre tiene hora de fin y tiempo.
-# Va en una migración nueva porque create_games ya está publicada en GitHub.
 class AddFinishedChecksToGames < ActiveRecord::Migration[8.1]
   NOT_FINISHED = "status NOT IN ('solved', 'surrendered')"
 

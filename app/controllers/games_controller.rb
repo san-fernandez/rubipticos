@@ -9,8 +9,7 @@ class GamesController < PublicController
     redirect_to game_path(@game), alert: error.message
   end
 
-  # Dos pedidos simultáneos (doble click) chocan con el índice de una sola
-  # partida abierta: se manda al jugador a la que quedó.
+  # Doble click en Jugar: lleva a la partida que quedó abierta.
   rescue_from ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid do
     open_game = current_player.games.open.first
     open_game ? redirect_to(game_path(open_game)) : redirect_to(new_game_path, alert: "No se pudo crear la partida.")
@@ -54,8 +53,7 @@ class GamesController < PublicController
 
   private
 
-  # El botón de la página del día ya es el "Jugar": la partida arranca en juego,
-  # así nunca queda una del día pendiente que se juegue (por el doble) otro día.
+  # La del día arranca en juego: no queda pendiente para jugarla otro día.
   def create_daily
     cryptic = DailyCryptic.for(Date.current)
     return redirect_to daily_path unless cryptic

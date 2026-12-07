@@ -36,9 +36,7 @@ class Game < ApplicationRecord
 
   def next_hint = HINTS[hints_used]
 
-  # Cada acción bloquea la fila (with_lock la vuelve a leer de la base): dos
-  # pedidos simultáneos, como un doble click, no pueden perder intentos ni
-  # pistas, ni rendir una partida que el otro pedido acaba de resolver.
+  # with_lock: dos pedidos a la vez (doble click) no pisan la partida.
   def start!
     with_lock do
       next if playing?
@@ -95,7 +93,6 @@ class Game < ApplicationRecord
     end
   end
 
-  # Una sola partida abierta por jugador (también lo garantiza un índice en la base).
   def single_open_game
     return unless Game.open.where(player_id:).where.not(id:).exists?
 

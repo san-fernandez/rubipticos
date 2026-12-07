@@ -1,16 +1,7 @@
 # frozen_string_literal: true
 
-# El Críptico del día: igual para todos y fijo durante todo el día.
-#
-#   DailyCryptic.for(Date.current) # => Cryptic (o nil si no hay reservados)
-#
-# La primera vez que se pide una fecha se elige entre los crípticos que el
-# admin reservó (daily_candidate) y la elección se guarda en daily_picks.
-# Desde ahí no cambia aunque el admin reserve o libere otros durante el día.
-#
-# Cómo se elige: primero entre los reservados que nunca fueron del día, en
-# forma determinística a partir de la fecha. Si ya se usaron todos, vuelve el
-# que hace más tiempo que no sale (el admin debería reservar más).
+# Elige el Críptico del día y lo guarda en daily_picks: queda fijo todo el día.
+# Primero usa los reservados que nunca salieron, después, el que hace más tiempo que no salió.
 class DailyCryptic
   def self.for(date)
     DailyPick.find_by(date:)&.cryptic || pick!(date)
@@ -22,7 +13,7 @@ class DailyCryptic
 
     DailyPick.create!(date:, cryptic:).cryptic
   rescue ActiveRecord::RecordNotUnique
-    # Otro pedido eligió el de esta fecha al mismo tiempo: vale el suyo.
+    # Otro pedido lo eligió al mismo tiempo: se usa ese.
     DailyPick.find_by!(date:).cryptic
   end
 
