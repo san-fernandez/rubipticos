@@ -68,7 +68,7 @@ class UserTest < ActiveSupport::TestCase
     user = User.new(email_address: "corta@rubipticos.test", password: "corta", role: "admin")
 
     assert_not user.valid?
-    assert user.errors[:password].any?
+    assert_includes user.errors.full_messages, "Contraseña es demasiado corta (8 caracteres mínimo)"
   end
 
   test "una contraseña demasiado larga muestra un mensaje traducido" do
