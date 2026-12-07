@@ -74,7 +74,7 @@ class GamesController < PublicController
   def guess_alert(result)
     case result
     when :empty then "Escribí una respuesta."
-    when :wrong then "No es correcta. Te quedan #{helpers.pluralize(@game.attempts_left, 'intento', plural: 'intentos')}."
+    when :wrong then "No es correcta. #{helpers.attempts_left_text(@game)}"
     end
   end
 

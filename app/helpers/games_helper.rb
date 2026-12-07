@@ -14,6 +14,11 @@ module GamesHelper
 
   def hint_label(hint) = HINT_LABELS.fetch(hint)
 
+  def attempts_left_text(game)
+    left = game.attempts_left
+    left == 1 ? "Te queda 1 intento." : "Te quedan #{left} intentos."
+  end
+
   def surrendered_title(game)
     game.attempts_left.zero? ? "Se terminaron los intentos" : "Te rendiste"
   end

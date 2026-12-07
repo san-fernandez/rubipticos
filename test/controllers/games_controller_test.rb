@@ -179,6 +179,17 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{guess_game_path(game)}'] input[name='answer'][autocomplete='off']"
   end
 
+  test "con un solo intento por delante el aviso va en singular" do
+    game = start_game
+    game.update!(attempts_count: 3)
+
+    post guess_game_path(game), params: { answer: "casa" }
+
+    assert_equal "No es correcta. Te queda 1 intento.", flash[:alert]
+    follow_redirect!
+    assert_select "p", text: "Te queda 1 intento."
+  end
+
   test "una respuesta incorrecta avisa cuántos intentos quedan sin revelar la respuesta" do
     game = start_game
 
