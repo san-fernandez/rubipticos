@@ -1,0 +1,31 @@
+<%= form_with model: player, url: player_path do |form| %>
+  <div class="mb-3">
+    <%= form.label :name, class: "form-label" %>
+    <%= form.text_field :name, required: true, autofocus: true, autocomplete: "nickname",
+                        minlength: Player::NAME_LENGTH.min, maxlength: Player::NAME_LENGTH.max,
+                        class: class_names("form-control", "is-invalid": player.errors[:name].any?),
+                        aria: { describedby: "name-help" } %>
+    <%# d-block: Rails envuelve el campo con error en un div (field_with_errors), así que
+        este mensaje deja de ser hermano del input y Bootstrap solo no lo mostraría. %>
+    <% player.errors.full_messages_for(:name).each do |message| %>
+      <div class="invalid-feedback d-block"><%= message %></div>
+    <% end %>
+    <div id="name-help" class="form-text">
+      De <%= Player::NAME_LENGTH.min %> a <%= Player::NAME_LENGTH.max %> caracteres. Es el que aparece en la tabla de posiciones.
+    </div>
+  </div>
+
+  <%= form.submit submit_label, class: "btn btn-primary" %>
+
+  <% if suggestion %>
+    <%# Este botón también envía player[name]: como va después del campo,
+        su valor es el que le llega al servidor. Un clic y queda elegido.
+        Va después del botón principal porque Enter dispara el primer submit
+        del formulario: si estuviera antes, Enter elegiría la sugerencia. %>
+    <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 mt-3 mb-0">
+      <span>¿Probás con <strong><%= suggestion %></strong>?</span>
+      <%= form.button "Usar #{suggestion}", name: "player[name]", value: suggestion,
+                      class: "btn btn-outline-primary btn-sm" %>
+    </div>
+  <% end %>
+<% end %>

@@ -1,0 +1,10 @@
+<tr class="<%= leaderboard_row_class(row) %>">
+  <td class="text-end"><%= row.position %></td>
+  <td><%= row.name %></td>
+  <td class="text-end"><%= row.points %></td>
+  <td class="text-end"><%= row.solved %></td>
+  <td class="text-end"><%= format_seconds(row.avg_seconds) %></td>
+  <td class="text-end"><%= row.no_hint_pct %> %</td>
+  <td class="text-end"><%= row.streak %></td>
+  <td><%= row.badge %></td>
+</tr>

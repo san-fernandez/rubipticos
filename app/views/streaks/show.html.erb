@@ -1,0 +1,87 @@
+<% content_for :title, "Mi racha" %>
+
+<h1 class="h3 mb-3">Mi racha</h1>
+
+<div class="row row-cols-2 row-cols-md-4 g-3 mb-3">
+  <div class="col">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <div class="small text-body-secondary">Racha actual</div>
+        <div class="fs-3 fw-bold"><%= days_text(@player.effective_streak) %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <div class="small text-body-secondary">Mejor racha</div>
+        <div class="fs-3 fw-bold"><%= days_text(@player.best_streak) %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <div class="small text-body-secondary">Puntos en la tabla</div>
+        <div class="fs-3 fw-bold"><%= @player.total_points %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card h-100 text-center">
+      <div class="card-body">
+        <div class="small text-body-secondary">Crípticos resueltos</div>
+        <div class="fs-3 fw-bold"><%= @solved_count %></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="mb-1">
+  Insignia: <strong><%= @player.streak_badge || "todavía ninguna" %></strong>
+</p>
+<% badge_text = next_badge_text(@player) %>
+<% if badge_text %>
+  <p class="text-body-secondary"><%= badge_text %></p>
+<% end %>
+<p class="small text-body-secondary mb-4">
+  La racha suma un día por cada día seguido en que resolvés al menos un críptico. Rendirse no cuenta.
+  Los puntos son los de la tabla de posiciones (desde su último reinicio); los crípticos resueltos son todos.
+</p>
+
+<h2 class="h5">Tus últimas partidas</h2>
+<% if @games.empty? %>
+  <p class="text-body-secondary">Todavía no terminaste ninguna partida. <%= link_to "¡Jugá la primera!", new_game_path %></p>
+<% else %>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Dificultad</th>
+          <th>Resultado</th>
+          <th class="text-end d-none d-sm-table-cell">Tiempo</th>
+          <th class="text-end d-none d-sm-table-cell">Pistas</th>
+          <th class="text-end">Puntos</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @games.each do |game| %>
+          <tr>
+            <td class="text-nowrap"><%= l(game.finished_at.to_date, format: :short) %></td>
+            <td>
+              <%= game.cryptic.difficulty_label %>
+              <% if game.daily? %><span class="badge text-bg-warning">Del día</span><% end %>
+            </td>
+            <td><%= game_result_label(game) %></td>
+            <td class="text-end d-none d-sm-table-cell"><%= format_seconds(game.elapsed_seconds) %></td>
+            <td class="text-end d-none d-sm-table-cell"><%= game.hints_used %></td>
+            <td class="text-end"><%= game.points %></td>
+            <td class="text-end"><%= link_to "Ver", game_path(game) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

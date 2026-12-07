@@ -1,0 +1,11 @@
+<div class="card border-success">
+  <div class="card-body py-4">
+    <h1 class="h4 mb-3 text-success">¡Correcto!</h1>
+    <%= render "games/result", game: %>
+  </div>
+</div>
+
+<div class="d-grid gap-2 d-sm-flex justify-content-sm-end mt-3">
+  <%= render "shared/share", game: game %>
+  <%= link_to "Jugar otro", new_game_path, class: "btn btn-primary", data: { turbo_frame: "_top" } %>
+</div>

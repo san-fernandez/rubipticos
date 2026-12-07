@@ -1,0 +1,1 @@
+# Vacío a propósito: el test del sincronizador hace Cryptic.delete_all y una partida lo rompería.

@@ -1,0 +1,54 @@
+<div class="card">
+  <div class="card-body py-4">
+    <span class="badge text-bg-secondary mb-3"><%= game.cryptic.difficulty_label %></span>
+    <% if game.daily? %>
+      <span class="badge text-bg-warning mb-3">Críptico del día · vale el doble</span>
+    <% end %>
+
+    <p class="fs-3 lh-sm mb-3">
+      <%= highlighted_statement(game) %>
+      <span class="text-nowrap fw-semibold"><%= game.cryptic.enumeration %></span>
+    </p>
+
+    <p class="fs-5 mb-2" role="timer"
+       data-controller="cronometro"
+       data-cronometro-inicio-value="<%= game.started_at.to_i %>">
+      <i class="bi bi-stopwatch" aria-hidden="true"></i>
+      <span class="font-monospace" data-cronometro-target="reloj">0:00</span>
+    </p>
+
+    <p class="text-body-secondary mb-0">
+      <%= attempts_left_text(game) %>
+    </p>
+
+    <%= form_with url: guess_game_path(game), method: :post, class: "mt-3" do |form| %>
+      <%= form.label :answer, "Tu respuesta", class: "form-label" %>
+      <div class="d-flex flex-column flex-sm-row gap-2">
+        <%= form.text_field :answer, class: "form-control form-control-lg",
+                                     required: true, autofocus: true, autocomplete: "off",
+                                     autocapitalize: "characters", spellcheck: false %>
+        <%= form.submit "Responder", class: "btn btn-primary btn-lg" %>
+      </div>
+    <% end %>
+
+    <% if game.unlocked_hints.any? %>
+      <h2 class="h6 mt-4">Pistas</h2>
+      <ol class="mb-0">
+        <% game.unlocked_hints.each do |hint| %>
+          <li><strong><%= hint_label(hint) %>:</strong> <%= hint_text(game, hint) %></li>
+        <% end %>
+      </ol>
+    <% end %>
+
+    <% if game.next_hint %>
+      <%= button_to next_hint_button_label(game), hint_game_path(game),
+                    class: "btn btn-outline-secondary mt-3" %>
+    <% end %>
+  </div>
+</div>
+
+<div class="text-end mt-3">
+  <%= button_to "Rendirse", surrender_game_path(game),
+                class: "btn btn-outline-danger",
+                form: { data: { turbo_confirm: "¿Seguro? Vas a sumar 0 puntos." } } %>
+</div>

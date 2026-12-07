@@ -1,0 +1,11 @@
+<% content_for :title, "Partida" %>
+<% content_for :flash_in_frame, true %>
+
+<div class="row justify-content-center">
+  <div class="col-12 col-md-10 col-lg-8">
+    <%= turbo_frame_tag @game do %>
+      <%= render "shared/flash" %>
+      <%= render @game.status, game: @game %>
+    <% end %>
+  </div>
+</div>
