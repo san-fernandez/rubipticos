@@ -118,6 +118,20 @@ class CrypticSynchronizerTest < ActiveSupport::TestCase
     assert_equal [ 1, 0 ], [ log.updated_count, log.deactivated_count ]
   end
 
+  test "un críptico que el admin desactivó a mano sigue inactivo si falta en la fuente y después vuelve" do
+    stub_catalog({ version: "v1", cripticos: [ item("cr-1"), item("cr-2") ] }.to_json)
+    sync
+    Cryptic.find_by(source_id: "cr-2").update!(active: false)
+    stub_catalog({ version: "v2", cripticos: [ item("cr-1") ] }.to_json)
+    missing_log = sync
+    stub_catalog({ version: "v3", cripticos: [ item("cr-1"), item("cr-2") ] }.to_json)
+
+    sync
+
+    assert_equal 0, missing_log.deactivated_count
+    assert_not Cryptic.find_by(source_id: "cr-2").active?
+  end
+
   test "un críptico con una lista en null o con un texto suelto se rechaza y los demás se procesan" do
     stub_catalog({ version: "v1", cripticos: [ item("cr-1", "definiciones" => nil),
                                                item("cr-2", "material" => "Amor"),

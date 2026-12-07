@@ -154,12 +154,12 @@ class CrypticSynchronizer
     @counts[:updated] += 1 if !new_record && content_changed
   end
 
-  # Los que no vinieron se desactivan y se marcan como faltantes, para poder
-  # reactivarlos si vuelven. Solo cuentan los que estaban activos.
+  # Los activos que no vinieron se desactivan y se marcan como faltantes, para
+  # poder reactivarlos si vuelven. Los que el admin ya había desactivado a mano
+  # no se marcan: si vuelven a la fuente, siguen inactivos.
   def deactivate_missing!
-    missing = Cryptic.where.not(source_id: @seen_ids).where(missing_from_source: false)
-    @counts[:deactivated] = missing.active.count
-    missing.update_all(active: false, missing_from_source: true)
+    missing = Cryptic.active.where.not(source_id: @seen_ids)
+    @counts[:deactivated] = missing.update_all(active: false, missing_from_source: true)
   end
 
   def reject!(id, reason)
