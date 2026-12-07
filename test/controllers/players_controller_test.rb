@@ -30,6 +30,22 @@ class PlayersControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[value=?]", "pedrito_2"
   end
 
+  test "el mensaje de error del nombre queda visible" do
+    post player_path, params: { player: { name: "pedrito" } }
+
+    assert_select ".invalid-feedback.d-block", /ya lo está usando otro jugador/
+  end
+
+  test "con una sugerencia, Enter envía lo escrito: el botón principal va primero" do
+    post player_path, params: { player: { name: "pedrito" } }
+
+    # Enter dispara el primer submit del formulario.
+    assert_select "form[action='#{player_path}'] [type=submit]" do |buttons|
+      assert_equal "commit", buttons.first["name"]
+      assert_equal "pedrito_2", buttons.last["value"]
+    end
+  end
+
   test "el botón de la sugerencia gana sobre lo escrito en el campo" do
     # Así llega el form cuando se toca "Usar pedrito_2": el campo y el botón
     # mandan player[name], y Rails se queda con el último (el del botón).
