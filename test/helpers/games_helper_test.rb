@@ -62,16 +62,11 @@ class GamesHelperTest < ActionView::TestCase
     assert_equal "Se terminaron los intentos", surrendered_title(Game.new(attempts_count: Game::MAX_ATTEMPTS))
   end
 
-  test "la pista 3 de una doble definición avisa que no hay indicador ni material" do
-    text = hint_text(game_with(cryptics(:gato_inactivo), hints_used: 3), :indicators_and_material)
+  test "en una doble definición el botón de la tercera pista ofrece la ayuda" do
+    cryptic = cryptics(:gato_inactivo)
+    cryptic.help = "Pensá en un animal."
+    game = game_with(cryptic, hints_used: 2)
 
-    assert_match "no hay", text
-  end
-
-  test "la pista de ayuda avisa si el críptico no tiene ayuda" do
-    cryptic = cryptics(:mate)
-    cryptic.help = nil
-
-    assert_equal "este críptico no tiene una ayuda extra.", hint_text(game_with(cryptic, hints_used: 4), :help)
+    assert_equal "Pedir pista 3: ayuda (resta puntos)", next_hint_button_label(game)
   end
 end

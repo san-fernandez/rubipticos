@@ -32,13 +32,8 @@ module GamesHelper
     case hint
     when :type then cryptic.type_label
     when :definitions then "resaltada en amarillo en el enunciado."
-    when :indicators_and_material
-      if cryptic.indicators.empty? && cryptic.material.empty?
-        "no hay: en una doble definición las dos partes son definiciones."
-      else
-        "indicador en celeste y material en verde."
-      end
-    when :help then cryptic.help.presence || "este críptico no tiene una ayuda extra."
+    when :indicators_and_material then "indicador en celeste y material en verde."
+    when :help then cryptic.help
     end
   end
 

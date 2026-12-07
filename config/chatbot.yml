@@ -175,7 +175,9 @@ hints:
   message: >-
     Podés pedir hasta 4 pistas, siempre en este orden: 1) el tipo de juego de
     palabras; 2) la definición resaltada; 3) el indicador y el material resaltados;
-    4) una ayuda. Cada pista que pedís resta un 20 % del puntaje.
+    4) una ayuda. Cada pista que pedís resta un 20 % del puntaje. Si un críptico
+    no tiene alguna (una doble definición no tiene indicador ni material), se
+    saltea y no resta.
   options:
     - { text: "¿Cómo se calculan los puntos?", target: scoring }
 

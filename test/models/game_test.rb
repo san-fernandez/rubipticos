@@ -179,9 +179,48 @@ class GameTest < ActiveSupport::TestCase
     Game::MAX_HINTS.times { @game.hint! }
 
     error = assert_raises(Game::NotPlayable) { @game.hint! }
-    assert_equal "Ya usaste las 4 pistas.", error.message
+    assert_equal "Ya usaste todas las pistas.", error.message
     assert_equal 4, @game.reload.hints_used
     assert_nil @game.next_hint
+  end
+
+  # Doble definición con ayuda: no tiene indicador ni material.
+  def double_definition
+    cryptics(:gato_inactivo).tap { |cryptic| cryptic.update_columns(help: "Pensá en un animal.") }
+  end
+
+  test "una doble definición saltea la pista de indicador y material, que no tiene nada para mostrar" do
+    game = Game.create!(player: Player.create!(name: "Marcelina"), cryptic: double_definition)
+    game.start!
+    2.times { game.hint! }
+
+    assert_equal :help, game.next_hint
+    game.hint!
+
+    assert_equal %i[type definitions help], game.unlocked_hints
+    assert_equal 3, game.hints_used
+    assert_equal 0, game.hints_left
+    assert_raises(Game::NotPlayable) { game.hint! }
+  end
+
+  test "una doble definición con todas las pistas resta tres, no cuatro" do
+    game = Game.create!(player: Player.create!(name: "Marcelina"), cryptic: double_definition)
+    game.start!
+    3.times { game.hint! }
+
+    game.guess!("gato")
+
+    # fácil: 100 × 1 (a tiempo) × 0,4 (3 pistas) × 1,05 (primer día de racha)
+    assert_equal 42, game.points
+  end
+
+  test "un críptico sin ayuda no ofrece la cuarta pista" do
+    @game.cryptic.update_columns(help: nil)
+    @game.start!
+    3.times { @game.hint! }
+
+    assert_nil @game.next_hint
+    assert_equal 0, @game.hints_left
   end
 
   test "no se puede pedir pista antes de tocar Jugar" do

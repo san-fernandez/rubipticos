@@ -322,7 +322,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     post hint_game_path(game)
 
     assert_redirected_to game_path(game)
-    assert_equal "Ya usaste las 4 pistas.", flash[:alert]
+    assert_equal "Ya usaste todas las pistas.", flash[:alert]
     assert_equal 4, game.reload.hints_used
   end
 

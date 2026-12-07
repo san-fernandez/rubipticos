@@ -30,11 +30,16 @@ class Game < ApplicationRecord
 
   def attempts_left = MAX_ATTEMPTS - attempts_count
 
-  def hints_left = MAX_HINTS - hints_used
+  # Pistas que este críptico tiene para mostrar, en orden. Las que no tienen
+  # contenido se saltean y no restan puntos (una doble definición no tiene
+  # indicador ni material: pasa de la definición a la ayuda).
+  def available_hints = HINTS.select { |hint| hint_available?(hint) }
 
-  def unlocked_hints = HINTS.first(hints_used)
+  def hints_left = available_hints.size - hints_used
 
-  def next_hint = HINTS[hints_used]
+  def unlocked_hints = available_hints.first(hints_used)
+
+  def next_hint = available_hints[hints_used]
 
   # with_lock: dos pedidos a la vez (doble click) no pisan la partida.
   def start!
@@ -61,7 +66,7 @@ class Game < ApplicationRecord
   def hint!
     with_lock do
       ensure_playing!
-      raise NotPlayable, "Ya usaste las #{MAX_HINTS} pistas." if hints_left.zero?
+      raise NotPlayable, "Ya usaste todas las pistas." unless hints_left.positive?
 
       update!(hints_used: hints_used + 1)
     end
@@ -75,6 +80,15 @@ class Game < ApplicationRecord
   end
 
   private
+
+  def hint_available?(hint)
+    case hint
+    when :definitions then cryptic.definitions.any?
+    when :indicators_and_material then cryptic.indicators.any? || cryptic.material.any?
+    when :help then cryptic.help.present?
+    else true
+    end
+  end
 
   def ensure_playing!
     raise NotPlayable, "La partida no está en juego." unless playing?
