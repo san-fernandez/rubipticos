@@ -72,4 +72,27 @@ class Admin::PlayersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#player_#{players(:pedrito).id} td:nth-child(2)", text: "144"
     assert_select "#player_#{players(:pedrito).id} td:nth-child(5)", text: "1"
   end
+
+  test "una búsqueda con forma rara no rompe el listado" do
+    get admin_players_path, params: { q: [ "x" ] }
+
+    assert_response :success
+  end
+
+  test "un número de página enorme no rompe los listados" do
+    [ admin_players_path, admin_cryptics_path, admin_syncs_path, admin_users_path ].each do |path|
+      get path, params: { page: "99999999999999999999999" }
+
+      assert_response :success, path
+    end
+  end
+
+  test "un pedido sin blocked no desbloquea al jugador" do
+    player = players(:bloqueado)
+
+    patch admin_player_path(player), params: { player: { add_term: true } }
+
+    assert player.reload.blocked?
+    assert_redirected_to admin_players_path
+  end
 end

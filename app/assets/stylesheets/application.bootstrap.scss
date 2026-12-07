@@ -1,2 +1,18 @@
 @import 'bootstrap/scss/bootstrap';
 @import 'bootstrap-icons/font/bootstrap-icons';
+
+// Respeta los saltos de línea que escribe el admin (texto de bienvenida).
+.text-preline {
+  white-space: pre-line;
+}
+
+// El botón flotante del chatbot no tapa los últimos botones de la página
+// (por ejemplo «Rendirse» en el celular): se deja lugar abajo.
+.main-with-launcher {
+  padding-bottom: 6rem;
+}
+
+// Campos numéricos angostos de las tablas del admin.
+.input-narrow {
+  max-width: 8rem;
+}

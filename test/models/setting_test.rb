@@ -26,4 +26,26 @@ class SettingTest < ActiveSupport::TestCase
       assert_equal Time.current, Setting.current.leaderboard_reset_at
     end
   end
+
+  test "la URL de la fuente no puede tener texto alrededor ni faltarle el servidor" do
+    setting = Setting.current
+
+    [ "basura http://a.com/x.json", "http://", "http://exa mple.com/x" ].each do |url|
+      setting.source_url = url
+      assert_not setting.valid?, "debería rechazar #{url.inspect}"
+    end
+  end
+
+  test "solo puede haber una fila de configuración" do
+    Setting.current
+
+    assert_not Setting.new(source_url: Setting::DEFAULT_SOURCE_URL).valid?
+  end
+
+  test "el texto de bienvenida tiene un largo máximo" do
+    setting = Setting.current
+    setting.welcome_text = "a" * (Setting::WELCOME_TEXT_MAX_LENGTH + 1)
+
+    assert_not setting.valid?
+  end
 end

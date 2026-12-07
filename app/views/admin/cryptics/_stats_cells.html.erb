@@ -1,0 +1,4 @@
+<%# Celdas de estadísticas de una fila del listado (las calcula CrypticStats). %>
+<td class="text-end"><%= stats[:plays] %></td>
+<td class="text-end"><%= stat_percent(stats[:solved_pct]) %></td>
+<td class="text-end"><%= stat_duration(stats[:avg_seconds]) %></td>

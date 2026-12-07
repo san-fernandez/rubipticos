@@ -19,10 +19,16 @@ class Cryptic < ApplicationRecord
   STATUSES = %w[activos inactivos].freeze
   DAILY_FILTERS = { "reservados" => "Reservados para el del día", "comunes" => "Comunes" }.freeze
 
+  FRAGMENT_COLUMNS = %i[definitions indicators material].freeze
+
+  has_many :games, dependent: :restrict_with_exception
+  has_many :daily_picks, dependent: :restrict_with_exception
+
   validates :source_id, presence: true, uniqueness: true
   validates :statement, :answer, :enumeration, presence: true
   validates :cryptic_type, inclusion: { in: TYPES }
   validates :difficulty, inclusion: { in: DIFFICULTIES }
+  validate :fragments_are_lists_of_text
   validate :enumeration_matches_answer
   validate :fragments_appear_in_statement
   validates_with CrypticWordplayValidator
@@ -72,10 +78,23 @@ class Cryptic < ApplicationRecord
     errors.add(:enumeration, "no coincide con el largo de la respuesta (#{normalized_answer.length} letras)")
   end
 
+  # Definiciones, indicadores y material son siempre listas de textos (el JSON
+  # de la cátedra lo garantiza: "las listas son siempre listas"). Sin esto, un
+  # null rompería la base y un texto suelto rompería las pistas.
+  def fragments_are_lists_of_text
+    FRAGMENT_COLUMNS.each do |column|
+      value = public_send(column)
+      next if value.is_a?(Array) && value.all? { |fragment| fragment.is_a?(String) && fragment.strip.present? }
+
+      errors.add(column, "tiene que ser una lista de textos no vacíos")
+    end
+  end
+
   # Cada definición, indicador y material tiene que estar escrito tal cual en el enunciado.
   def fragments_appear_in_statement
-    (Array(definitions) + Array(indicators) + Array(material)).each do |fragment|
-      next if statement.to_s.include?(fragment.to_s)
+    FRAGMENT_COLUMNS.flat_map { |column| Array(public_send(column)) }.each do |fragment|
+      next unless fragment.is_a?(String)
+      next if statement.to_s.include?(fragment)
 
       errors.add(:statement, "no contiene «#{fragment}»")
     end

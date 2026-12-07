@@ -31,4 +31,29 @@ class DailyCrypticTest < ActiveSupport::TestCase
 
     assert_nil DailyCryptic.for(@date)
   end
+
+  test "el de hoy no cambia aunque el admin reserve o libere otros durante el día" do
+    cryptics(:camisa).update!(daily_candidate: true)
+    today = DailyCryptic.for(@date)
+
+    (Cryptic.daily_candidates.to_a - [ today ]).each { |cryptic| cryptic.update!(daily_candidate: false) }
+    cryptics(:gato_inactivo).update_columns(active: true, daily_candidate: true)
+
+    assert_equal today, DailyCryptic.for(@date)
+  end
+
+  test "no repite un críptico hasta haber usado todos los reservados" do
+    cryptics(:camisa).update!(daily_candidate: true)
+
+    first_two = [ DailyCryptic.for(@date), DailyCryptic.for(@date + 1) ]
+
+    assert_equal 2, first_two.uniq.size
+    assert_equal first_two.first, DailyCryptic.for(@date + 2), "vuelve el que hace más tiempo que no sale"
+  end
+
+  test "guarda la elección de cada fecha" do
+    assert_difference -> { DailyPick.count }, 1 do
+      2.times { DailyCryptic.for(@date) }
+    end
+  end
 end

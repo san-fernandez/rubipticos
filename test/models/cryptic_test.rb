@@ -118,4 +118,29 @@ class CrypticTest < ActiveSupport::TestCase
     assert_equal [ cryptics(:mate) ], Cryptic.by_type("oculta").to_a
     assert_equal [ cryptics(:gato_inactivo) ], Cryptic.by_origin("localhost").to_a
   end
+
+  test "definiciones, indicadores y material tienen que ser listas de textos no vacíos" do
+    [ { definitions: nil }, { material: "Amor" }, { indicators: [ "" ] }, { definitions: [ 3 ] } ].each do |attrs|
+      cryptic = build(**attrs)
+
+      assert_not cryptic.valid?, "debería rechazar #{attrs.inspect}"
+      assert cryptic.errors[attrs.keys.first].any?
+    end
+  end
+
+  test "doble definición: sin indicadores" do
+    cryptic = cryptics(:gato_inactivo)
+    cryptic.indicators = [ "o" ]
+
+    assert_not cryptic.valid?
+    assert cryptic.errors[:indicators].any?
+  end
+
+  test "iniciales: una palabra de unión también puede aportar su letra" do
+    cryptic = build(statement: "Al principio, y otros: la primera persona", enumeration: "(2)", answer: "YO",
+                    definitions: [ "la primera persona" ], indicators: [ "Al principio" ],
+                    material: [ "y otros" ], cryptic_type: "iniciales")
+
+    assert cryptic.valid?, cryptic.errors.full_messages.to_sentence
+  end
 end

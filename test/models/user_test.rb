@@ -63,4 +63,27 @@ class UserTest < ActiveSupport::TestCase
       editor.update!(active: false)
     end
   end
+
+  test "la contraseña tiene al menos 8 caracteres" do
+    user = User.new(email_address: "corta@rubipticos.test", password: "corta", role: "admin")
+
+    assert_not user.valid?
+    assert_includes user.errors.full_messages, "Contraseña es demasiado corta (8 caracteres mínimo)"
+  end
+
+  test "una contraseña demasiado larga muestra un mensaje traducido" do
+    user = User.new(email_address: "larga@rubipticos.test", password: "ñ" * 40, role: "admin")
+
+    assert_not user.valid?
+    assert_includes user.errors.full_messages.to_sentence, "demasiado larga"
+  end
+
+  test "cambiar la contraseña cierra las sesiones abiertas del usuario" do
+    user = users(:editor)
+    user.sessions.create!
+
+    user.update!(password: "otra-clave-123")
+
+    assert_equal 0, user.sessions.count
+  end
 end

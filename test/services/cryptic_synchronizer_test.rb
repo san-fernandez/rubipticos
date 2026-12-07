@@ -60,7 +60,7 @@ class CrypticSynchronizerTest < ActiveSupport::TestCase
     log = CrypticSynchronizer.call(user: @admin, url: fork_url)
 
     assert log.ok?, log.summary
-    assert_equal [ 1, 1 ], [ log.created_count, log.updated_count ]
+    assert_equal [ 1, 0 ], [ log.created_count, log.updated_count ], "cambiar solo el origen no cuenta como actualizado"
     assert_equal 2, Cryptic.count
     assert_equal [ "localhost:8000" ], Cryptic.origins
     assert_equal fork_url, Setting.current.last_synced_url
@@ -90,14 +90,102 @@ class CrypticSynchronizerTest < ActiveSupport::TestCase
   end
 
   test "reactiva un críptico que vuelve a aparecer en la fuente" do
+    stub_catalog({ version: "v1", cripticos: [ item("cr-1"), item("cr-2") ] }.to_json)
+    sync
+    stub_catalog({ version: "v2", cripticos: [ item("cr-1") ] }.to_json)
+    sync
+    stub_catalog({ version: "v3", cripticos: [ item("cr-1"), item("cr-2") ] }.to_json)
+
+    log = sync
+
+    cryptic = Cryptic.find_by(source_id: "cr-2")
+    assert cryptic.active?
+    assert_not cryptic.missing_from_source?
+    assert_equal 0, log.updated_count
+  end
+
+  test "un críptico que el admin desactivó a mano sigue inactivo aunque venga en la fuente" do
     stub_catalog({ version: "v1", cripticos: [ item("cr-1") ] }.to_json)
     sync
-    Cryptic.update_all(active: false)
+    Cryptic.find_by(source_id: "cr-1").update!(active: false)
+    stub_catalog({ version: "v2", cripticos: [ item("cr-1", "ayuda" => "Otra ayuda") ] }.to_json)
+
+    log = sync
+
+    cryptic = Cryptic.find_by(source_id: "cr-1")
+    assert_not cryptic.active?
+    assert_equal "Otra ayuda", cryptic.help
+    assert_equal [ 1, 0 ], [ log.updated_count, log.deactivated_count ]
+  end
+
+  test "un críptico que el admin desactivó a mano sigue inactivo si falta en la fuente y después vuelve" do
+    stub_catalog({ version: "v1", cripticos: [ item("cr-1"), item("cr-2") ] }.to_json)
+    sync
+    Cryptic.find_by(source_id: "cr-2").update!(active: false)
     stub_catalog({ version: "v2", cripticos: [ item("cr-1") ] }.to_json)
+    missing_log = sync
+    stub_catalog({ version: "v3", cripticos: [ item("cr-1"), item("cr-2") ] }.to_json)
 
     sync
 
+    assert_equal 0, missing_log.deactivated_count
+    assert_not Cryptic.find_by(source_id: "cr-2").active?
+  end
+
+  test "un críptico con una lista en null o con un texto suelto se rechaza y los demás se procesan" do
+    stub_catalog({ version: "v1", cripticos: [ item("cr-1", "definiciones" => nil),
+                                               item("cr-2", "material" => "Amor"),
+                                               item("cr-3") ] }.to_json)
+
+    log = sync
+
+    assert log.ok?, log.summary
+    assert_equal 1, log.created_count
+    assert_equal %w[cr-1 cr-2], log.rejections.map { |rejection| rejection["id"] }
+  end
+
+  test "ids numéricos y de texto iguales cuentan como repetidos" do
+    stub_catalog({ version: "v1", cripticos: [ item(5), item("5") ] }.to_json)
+
+    log = sync
+
+    assert_equal 1, log.created_count
+    assert_equal "el id está repetido en la fuente", log.rejections.sole["motivo"]
+  end
+
+  test "una versión numérica también da sin cambios la segunda vez" do
+    stub_catalog({ version: 7, cripticos: [ item("cr-1") ] }.to_json)
+    sync
+
+    assert sync.unchanged?
+  end
+
+  test "un catálogo sin crípticos se rechaza y no desactiva nada" do
+    stub_catalog({ version: "v1", cripticos: [ item("cr-1") ] }.to_json)
+    sync
+    stub_catalog({ version: "v2", cripticos: [] }.to_json)
+
+    log = sync
+
+    assert log.failed?
     assert Cryptic.find_by(source_id: "cr-1").active?
+  end
+
+  test "sigue una redirección de http a https" do
+    http_url = URL.sub("https", "http")
+    stub_request(:get, http_url).to_return(status: 301, headers: { "Location" => URL })
+    stub_catalog({ version: "v1", cripticos: [ item("cr-1") ] }.to_json)
+
+    log = CrypticSynchronizer.call(user: @admin, url: http_url)
+
+    assert log.ok?, log.summary
+    assert_equal 1, log.created_count
+  end
+
+  test "no sigue redirecciones para siempre" do
+    stub_request(:get, URL).to_return(status: 302, headers: { "Location" => URL })
+
+    assert_match "redirige demasiadas veces", sync.error_message
   end
 
   test "no pisa la reserva para el Críptico del día, que no viene en la API" do
@@ -155,7 +243,7 @@ class CrypticSynchronizerTest < ActiveSupport::TestCase
     assert_no_difference -> { Cryptic.count } do
       log = sync
       assert log.failed?
-      assert_match "No se pudo conectar", log.error_message
+      assert_match "no respondió en 10 segundos", log.error_message
     end
     assert_nil Setting.current.last_synced_version
   end
@@ -193,5 +281,11 @@ class CrypticSynchronizerTest < ActiveSupport::TestCase
 
   test "usa un timeout de 10 segundos" do
     assert_equal 10, CrypticSynchronizer::TIMEOUT
+  end
+
+  test "si el servidor no existe lo informa en castellano" do
+    stub_request(:get, URL).to_raise(SocketError.new("getaddrinfo: Name or service not known"))
+
+    assert_equal "No se encontró el servidor de la fuente.", sync.error_message
   end
 end

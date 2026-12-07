@@ -19,11 +19,14 @@ class Game < ApplicationRecord
   validates :points, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :started_at, presence: true, unless: :pending?
   validates :finished_at, :elapsed_seconds, presence: true, if: :finished?
+  validate :single_open_game, if: -> { open? && (new_record? || status_changed?) }
 
   scope :open, -> { where(status: %w[pending playing]) }
   scope :finished, -> { where(status: %w[solved surrendered]) }
 
   def finished? = solved? || surrendered?
+
+  def open? = pending? || playing?
 
   def attempts_left = MAX_ATTEMPTS - attempts_count
 
@@ -33,20 +36,51 @@ class Game < ApplicationRecord
 
   def next_hint = HINTS[hints_used]
 
+  # with_lock: dos pedidos a la vez (doble click) no pisan la partida.
   def start!
-    return if playing?
-    raise NotPlayable, "La partida ya terminó." unless pending?
+    with_lock do
+      next if playing?
+      raise NotPlayable, "La partida ya terminó." unless pending?
 
-    update!(status: "playing", started_at: Time.current)
+      update!(status: "playing", started_at: Time.current)
+    end
   end
 
   def guess!(text)
-    ensure_playing!
     guess = TextNormalizer.call(text)
-    return :empty if guess.empty?
 
-    self.attempts_count += 1
+    with_lock do
+      ensure_playing!
+      next :empty if guess.empty?
 
+      self.attempts_count += 1
+      evaluate!(guess)
+    end
+  end
+
+  def hint!
+    with_lock do
+      ensure_playing!
+      raise NotPlayable, "Ya usaste las #{MAX_HINTS} pistas." if hints_left.zero?
+
+      update!(hints_used: hints_used + 1)
+    end
+  end
+
+  def surrender!
+    with_lock do
+      ensure_playing!
+      finish!("surrendered")
+    end
+  end
+
+  private
+
+  def ensure_playing!
+    raise NotPlayable, "La partida no está en juego." unless playing?
+  end
+
+  def evaluate!(guess)
     if guess == cryptic.normalized_answer
       solve!
       :solved
@@ -59,22 +93,10 @@ class Game < ApplicationRecord
     end
   end
 
-  def hint!
-    ensure_playing!
-    raise NotPlayable, "Ya usaste las #{MAX_HINTS} pistas." if hints_left.zero?
+  def single_open_game
+    return unless Game.open.where(player_id:).where.not(id:).exists?
 
-    update!(hints_used: hints_used + 1)
-  end
-
-  def surrender!
-    ensure_playing!
-    finish!("surrendered")
-  end
-
-  private
-
-  def ensure_playing!
-    raise NotPlayable, "La partida no está en juego." unless playing?
+    errors.add(:base, "ya tenés una partida sin terminar")
   end
 
   def solve!

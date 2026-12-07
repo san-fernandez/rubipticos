@@ -6,10 +6,10 @@
 class ShareText
   def self.call(game:, url:)
     lines = [
-      "Resolví #{cryptic_label(game)} en Rubípticos en #{format_time(game.elapsed_seconds)} #{hints_label(game.hints_used)}.",
+      "Resolví #{cryptic_label(game)} en Rubípticos en #{DisplayFormat.duration(game.elapsed_seconds)} #{hints_label(game.hints_used)}.",
       # Es la racha actual del jugador, no la del momento en que resolvió. Como el
       # botón se muestra justo después de resolver, en ese momento coinciden.
-      "#{game.points} puntos · Racha: #{days_label(game.player.effective_streak)}",
+      "#{game.points} puntos · Racha: #{DisplayFormat.days(game.player.effective_streak)}",
       "¿Te animás? #{url}"
     ]
     lines.join("\n")
@@ -23,16 +23,6 @@ class ShareText
     end
   end
 
-  # Mismo formato que el cronómetro y la pantalla de la partida (GamesHelper#format_seconds):
-  # 240 segundos → "4:00"; desde la hora, 3847 segundos → "1:04:07".
-  def self.format_time(seconds)
-    hours, rest = seconds.divmod(3600)
-    minutes, secs = rest.divmod(60)
-    return format("%d:%02d", minutes, secs) if hours.zero?
-
-    format("%d:%02d:%02d", hours, minutes, secs)
-  end
-
   def self.hints_label(hints_used)
     if hints_used.zero?
       "sin pistas"
@@ -43,9 +33,5 @@ class ShareText
     end
   end
 
-  def self.days_label(days)
-    days == 1 ? "1 día" : "#{days} días"
-  end
-
-  private_class_method :cryptic_label, :format_time, :hints_label, :days_label
+  private_class_method :cryptic_label, :hints_label
 end

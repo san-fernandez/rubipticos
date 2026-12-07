@@ -1,29 +1,7 @@
 <div class="card">
   <div class="card-body py-4">
     <h1 class="h4 mb-3"><%= surrendered_title(game) %></h1>
-
-    <p class="fs-5 text-body-secondary mb-3">
-      <%= game.cryptic.statement %>
-      <span class="text-nowrap"><%= game.cryptic.enumeration %></span>
-    </p>
-
-    <p class="mb-1">La respuesta era</p>
-    <p class="fs-2 fw-bold mb-3"><%= game.cryptic.answer %></p>
-
-    <% if game.cryptic.explanation.present? %>
-      <p class="mb-4"><%= game.cryptic.explanation %></p>
-    <% end %>
-
-    <dl class="row mb-0">
-      <dt class="col-6 col-sm-3">Tiempo</dt>
-      <dd class="col-6 col-sm-3"><%= format_seconds(game.elapsed_seconds) %></dd>
-      <dt class="col-6 col-sm-3">Intentos</dt>
-      <dd class="col-6 col-sm-3"><%= game.attempts_count %></dd>
-      <dt class="col-6 col-sm-3">Pistas</dt>
-      <dd class="col-6 col-sm-3"><%= game.hints_used %></dd>
-      <dt class="col-6 col-sm-3">Puntos</dt>
-      <dd class="col-6 col-sm-3"><%= pluralize(game.points, "punto", plural: "puntos") %></dd>
-    </dl>
+    <%= render "games/result", game:, answer_intro: "La respuesta era" %>
   </div>
 </div>
 

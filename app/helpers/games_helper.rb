@@ -10,15 +10,14 @@ module GamesHelper
     definition: "text-bg-warning", indicator: "text-bg-info", material: "text-bg-success"
   }.freeze
 
-  def format_seconds(seconds)
-    hours, rest = seconds.divmod(3600)
-    minutes, secs = rest.divmod(60)
-    return format("%d:%02d", minutes, secs) if hours.zero?
-
-    format("%d:%02d:%02d", hours, minutes, secs)
-  end
+  def format_seconds(seconds) = DisplayFormat.duration(seconds)
 
   def hint_label(hint) = HINT_LABELS.fetch(hint)
+
+  def attempts_left_text(game)
+    left = game.attempts_left
+    left == 1 ? "Te queda 1 intento." : "Te quedan #{left} intentos."
+  end
 
   def surrendered_title(game)
     game.attempts_left.zero? ? "Se terminaron los intentos" : "Te rendiste"
@@ -39,7 +38,7 @@ module GamesHelper
       else
         "indicador en celeste y material en verde."
       end
-    when :help then cryptic.help
+    when :help then cryptic.help.presence || "este críptico no tiene una ayuda extra."
     end
   end
 

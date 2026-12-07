@@ -179,6 +179,17 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{guess_game_path(game)}'] input[name='answer'][autocomplete='off']"
   end
 
+  test "con un solo intento por delante el aviso va en singular" do
+    game = start_game
+    game.update!(attempts_count: 3)
+
+    post guess_game_path(game), params: { answer: "casa" }
+
+    assert_equal "No es correcta. Te queda 1 intento.", flash[:alert]
+    follow_redirect!
+    assert_select "p", text: "Te queda 1 intento."
+  end
+
   test "una respuesta incorrecta avisa cuántos intentos quedan sin revelar la respuesta" do
     game = start_game
 
@@ -432,7 +443,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href^='https://wa.me/']", count: 0
   end
 
-  test "pedir el del día crea una partida pendiente con el críptico que elige el servidor" do
+  test "pedir el del día crea una partida ya en juego con el críptico que elige el servidor" do
     sign_in_player(@player)
 
     assert_difference -> { @player.games.count }, 1 do
@@ -440,7 +451,8 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     end
 
     game = @player.games.last
-    assert game.pending?
+    assert game.playing?, "el botón de la página del día ya es el Jugar"
+    assert game.started_at.present?
     assert game.daily?
     assert_equal DailyCryptic.for(Date.current), game.cryptic
     assert_redirected_to game_path(game)
@@ -484,11 +496,9 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
   test "el del día empezado a las 23:59 y resuelto pasada la medianoche vale el doble" do
     sign_in_player(@player)
 
-    travel_to Time.zone.local(2026, 12, 3, 23, 59, 0) do
+    travel_to Time.zone.local(2026, 12, 3, 23, 59, 30) do
       post games_path, params: { daily: 1 }
       game = @player.games.last
-      travel 30.seconds
-      post start_game_path(game)
       travel 40.seconds
       post guess_game_path(game), params: { answer: "mate" }
 

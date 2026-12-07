@@ -6,7 +6,7 @@ class Admin::UsersController < Admin::BaseController
   before_action :set_user, only: %i[edit update]
 
   def index
-    @users = User.order(:email_address).page(params[:page]).per(PER_PAGE)
+    @users = User.order(:email_address).page(page_number).per(PER_PAGE)
   end
 
   def new

@@ -10,6 +10,9 @@
         <% if @cryptic.nil? %>
           <p class="mb-4">Hoy no hay Críptico del día. Mientras tanto, podés jugar uno común.</p>
           <%= link_to "Elegir dificultad", new_game_path, class: "btn btn-primary btn-lg" %>
+        <% elsif @played_before %>
+          <p class="mb-4">El críptico de hoy ya lo jugaste antes como uno común, así que hoy no tenés uno para jugar. ¡Volvé mañana!</p>
+          <%= link_to "Ver esa partida", game_path(@played_before), class: "btn btn-outline-primary btn-lg" %>
         <% elsif @open_game %>
           <p class="mb-4">Tenés una partida sin terminar. Terminala para jugar el del día.</p>
           <%= link_to "Ir a mi partida", game_path(@open_game), class: "btn btn-primary btn-lg" %>
