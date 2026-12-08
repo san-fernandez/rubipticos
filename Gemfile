@@ -69,7 +69,7 @@ end
 
 group :test do
   # Simula las respuestas HTTP en los tests del sincronizador (sin red real)
-  gem "webmock", "~> 3.25"
+  gem "webmock", "~> 4.3"
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
