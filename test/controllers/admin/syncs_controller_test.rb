@@ -37,6 +37,19 @@ class Admin::SyncsControllerTest < ActionDispatch::IntegrationTest
     assert_match "falló", flash[:alert]
   end
 
+  test "un error inesperado al guardar se muestra como alerta, sin error 500" do
+    stub_request(:get, Setting::DEFAULT_SOURCE_URL).to_return(body: file_fixture("cryptics.json").read)
+    Setting.current.update_column(:welcome_text, "x" * (Setting::WELCOME_TEXT_MAX_LENGTH + 1))
+
+    assert_difference -> { SyncLog.count }, 1 do
+      post admin_syncs_path
+    end
+
+    assert_redirected_to admin_syncs_path
+    assert_match CrypticSynchronizer::UNEXPECTED_ERROR_MESSAGE, flash[:alert]
+    assert SyncLog.last.failed?
+  end
+
   test "un editor de puntajes no puede sincronizar" do
     sign_in_as users(:editor)
 

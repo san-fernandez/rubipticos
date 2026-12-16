@@ -248,6 +248,27 @@ class CrypticSynchronizerTest < ActiveSupport::TestCase
     assert_nil Setting.current.last_synced_version
   end
 
+  # Setting#update! falla si la fila quedó inválida (acá, un texto de bienvenida
+  # demasiado largo guardado sin validar). Es un error que no es de la fuente.
+  test "si falla al guardar deshace todo, registra la falla y no informa conteos" do
+    stub_catalog({ version: "v1", cripticos: [ item("cr-1") ] }.to_json)
+    sync
+    Setting.current.update_column(:welcome_text, "x" * (Setting::WELCOME_TEXT_MAX_LENGTH + 1))
+    stub_catalog({ version: "v2", cripticos: [ item("cr-1", "ayuda" => "Otra ayuda"), item("cr-2"), item("cr-3", "respuesta" => "") ] }.to_json)
+
+    log = assert_difference -> { SyncLog.count }, 1 do
+      sync
+    end
+
+    assert log.failed?
+    assert_equal CrypticSynchronizer::UNEXPECTED_ERROR_MESSAGE, log.error_message
+    assert_equal [ 0, 0, 0, 0 ], [ log.created_count, log.updated_count, log.deactivated_count, log.rejected_count ]
+    assert_empty log.rejections
+    assert_equal [ "cr-1" ], Cryptic.pluck(:source_id), "el rollback no deja el críptico nuevo"
+    assert_equal "Revolvé AMOR.", Cryptic.find_by(source_id: "cr-1").help, "el rollback deshace la actualización"
+    assert_equal "v1", Setting.current.last_synced_version
+  end
+
   test "si la respuesta no es un JSON válido no toca la base" do
     stub_catalog("<html>no es json</html>")
 
