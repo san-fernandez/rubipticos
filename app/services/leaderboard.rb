@@ -248,11 +248,14 @@ class Leaderboard
   def streak_row_for(player)
     return nil if player.blocked? || player.best_streak <= 0
 
+    # La racha activa (CASE) se repite en cada condición y la fecha entra como
+    # parámetro con nombre (:yesterday), sin interpolar texto en el SQL.
     better = streak_players.where(
-      "#{active_streak_sql} > :active " \
-      "OR (#{active_streak_sql} = :active AND best_streak > :best) " \
-      "OR (#{active_streak_sql} = :active AND best_streak = :best AND id < :id)",
-      active: player.effective_streak, best: player.best_streak, id: player.id
+      "CASE WHEN last_solved_on >= :yesterday THEN current_streak ELSE 0 END > :active " \
+      "OR (CASE WHEN last_solved_on >= :yesterday THEN current_streak ELSE 0 END = :active AND best_streak > :best) " \
+      "OR (CASE WHEN last_solved_on >= :yesterday THEN current_streak ELSE 0 END = :active " \
+      "AND best_streak = :best AND id < :id)",
+      yesterday: Date.current.yesterday, active: player.effective_streak, best: player.best_streak, id: player.id
     )
     build_streak_row(better.count + 1, player)
   end
