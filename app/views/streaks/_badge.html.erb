@@ -1,0 +1,9 @@
+<%# Insignia actual de racha y cuánto falta para la próxima.
+    Recibe: player (el jugador actual). %>
+<p class="mb-1">
+  Insignia: <strong><%= player.streak_badge || "todavía ninguna" %></strong>
+</p>
+<% badge_text = next_badge_text(player) %>
+<% if badge_text %>
+  <p class="text-body-secondary"><%= badge_text %></p>
+<% end %>
