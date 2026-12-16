@@ -51,4 +51,29 @@ class LeaderboardsControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr", Leaderboard::TOP
     assert_select "tfoot tr.table-warning", /21/
   end
+
+  test "la segunda página muestra los jugadores que no entran en la primera" do
+    (1..Leaderboard::TOP + 1).each do |number|
+      solve(Player.create!(name: "Jugador#{number}"), cryptics(:camisa), points: 1001 - number)
+    end
+
+    get leaderboard_path(page: 2)
+
+    assert_response :success
+    assert_select "tbody tr", 1
+    assert_select "tbody", /Jugador21/
+  end
+
+  test "si el jugador actual está en otra página, aparece resaltado solo en la suya" do
+    (1..Leaderboard::TOP).each do |number|
+      solve(Player.create!(name: "Jugador#{number}"), cryptics(:camisa), points: 1000)
+    end
+    solve(players(:pedrito), cryptics(:camisa), points: 10)
+    sign_in_player(players(:pedrito))
+
+    get leaderboard_path(page: 2)
+
+    assert_select "tbody tr.table-warning", /Pedrito/
+    assert_select "tfoot", 0
+  end
 end

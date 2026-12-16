@@ -15,7 +15,8 @@
         <%= render "streaks_row", row: row %>
       <% end %>
     </tbody>
-    <% if my_row && my_row.position > Leaderboard::TOP %>
+    <% if my_row %>
+      <%# El jugador actual no está en esta página: su posición va al pie. %>
       <tfoot>
         <%= render "streaks_row", row: my_row %>
       </tfoot>
