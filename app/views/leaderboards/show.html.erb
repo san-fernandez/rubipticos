@@ -24,10 +24,13 @@
   </div>
 <% end %>
 
-<% if @top_rows.empty? %>
+<% if @rows.empty? %>
   <p class="text-body-secondary">Todavía no hay nadie en esta tabla. ¡Resolvé un críptico y sé el primero!</p>
 <% elsif @leaderboard.points_tab? %>
-  <%= render "points_table", rows: @top_rows, my_row: @my_row %>
+  <%= render "points_table", rows: @rows, my_row: @my_row %>
 <% else %>
-  <%= render "streaks_table", rows: @top_rows, my_row: @my_row %>
+  <%= render "streaks_table", rows: @rows, my_row: @my_row %>
 <% end %>
+
+<%# Paginado de Kaminari (mismo partial que usa el admin). Cada página trae solo sus 20 filas. %>
+<%= render "admin/shared/pagination", records: @rows %>
