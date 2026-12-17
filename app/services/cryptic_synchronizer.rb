@@ -17,9 +17,14 @@ require "net/http"
 # - Los que ya no vienen en la fuente se desactivan, nunca se borran. Si vuelven
 #   a aparecer, se reactivan. Los que el admin desactivó a mano siguen inactivos.
 # - Un catálogo sin crípticos se rechaza: vaciaría el juego entero.
-# - Cada corrida queda registrada en un SyncLog.
+# - Cada corrida queda registrada en un SyncLog, también si falla por un error
+#   inesperado (por ejemplo, al guardar en la base): el admin ve el informe de
+#   falla en vez de un error 500, y el detalle técnico queda en el log del servidor.
 class CrypticSynchronizer
   class FetchError < StandardError; end
+
+  UNEXPECTED_ERROR_MESSAGE = "Ocurrió un error inesperado y no se guardó ningún cambio. " \
+                             "El detalle quedó en el log del servidor."
 
   TIMEOUT = 10
   MAX_REDIRECTS = 2
@@ -63,6 +68,10 @@ class CrypticSynchronizer
   rescue FetchError => e
     Rails.logger.error("[CrypticSynchronizer] #{@url}: #{e.message}")
     log!(status: "failed", error_message: e.message)
+  rescue StandardError => e
+    Rails.logger.error("[CrypticSynchronizer] #{@url}: #{e.class}: #{e.message}\n#{e.backtrace&.first(10)&.join("\n")}")
+    discard_report!
+    log!(status: "failed", error_message: UNEXPECTED_ERROR_MESSAGE)
   end
 
   private
@@ -160,6 +169,13 @@ class CrypticSynchronizer
   def deactivate_missing!
     missing = Cryptic.active.where.not(source_id: @seen_ids)
     @counts[:deactivated] = missing.update_all(active: false, missing_from_source: true)
+  end
+
+  # Si la transacción se deshizo, lo que se contó en memoria ya no es cierto:
+  # el informe de la falla no tiene que mostrar creados ni rechazados.
+  def discard_report!
+    @counts.clear
+    @rejections.clear
   end
 
   def reject!(id, reason)
